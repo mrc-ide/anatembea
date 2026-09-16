@@ -26,6 +26,7 @@ rT <- user() # rate of treatment working: T -> P
 rD <- user() #  rate from D -> A
 rU <- user() # rate of clearance of subpatent infection U -> S
 rP <- user() # rate at which prophylaxis wears off P -> S
+sev_prob <- user()  # Probability that clinical case becomes severe
 
 # S - SUSCEPTIBLE
 init_S[,] <- user()
@@ -103,6 +104,12 @@ output(clin_inc)<-clin_inc
 output(phi)<-phi
 # output(FOI)<-FOI
 output(Y)<-Y
+
+# Severe incidence calculation
+dim(sev_inc) <- c(na,nh)
+sev_inc[1:na, 1:nh] <- sev_prob * clin_inc[i,j]
+output(sev_inc) <- sev_inc
+
 # Sum compartments over all age, heterogeneity and intervention categories
 Sh <- sum(S[,])
 Th <- sum(T[,])
@@ -358,6 +365,8 @@ deriv(FOIv[2:lag_ratesMos]) <- (lag_ratesMos/delayGam)*FOIv[i-1] -
 
 ince <- FOIv[lag_ratesMos] * lag_ratesMos/delayGam * Sv
 
+output(FOIm) <- sum(FOIv[])
+
 initial(ince_delay[]) <- FOIv_eq*init_Sv*mv0*delayMos/lag_ratesMos
 dim(ince_delay) <- lag_ratesMos
 
@@ -482,6 +491,9 @@ dim(den) <- na
 # index of the age vector above 59 months
 age59 <- user(integer=TRUE)
 age05 <- user(integer=TRUE)
+age14 <- user(integer=TRUE)
+age15 <- user(integer=TRUE)
+
 age_flex_length <- user(integer=TRUE)
 age0 <- user(integer=TRUE)
 age1 <- user(integer=TRUE)
@@ -492,6 +504,19 @@ prev0to59[1:age59,] <- T[i,j] + D[i,j]  + A[i,j]*p_det[i,j]
 prev_u5 <- sum(prev0to59[,])/sum(den[1:age59])
 output(prev) <- prev_u5
 
+dim(prev05) <- c(age05,nh)
+dim(prev14) <- c(age14,nh)
+
+prev05[1:age05,] <- T[i,j] + D[i,j]  + A[i,j]*p_det[i,j]
+prev14[1:age14,] <- T[i,j] + D[i,j]  + A[i,j]*p_det[i,j]
+prev_514 <- (sum(prev14[,])-sum(prev05[,]))/sum(den[age05:age14])
+output(prev_5_14) <- prev_514
+
+dim(prev15to100) <- c(age15,nh)
+prev15to100[age15:na,] <- T[i,j] + D[i,j]  + A[i,j]*p_det[i,j]
+prev_15plus <- sum(prev15to100[,])/sum(den[age15:na])
+output(prev_15above) <- prev_15plus
+
 dim(prevX) <- c(age0,nh)
 dim(prevY) <- c(age1,nh)
 
@@ -500,7 +525,7 @@ prevY[1:age1,] <- T[i,j] + D[i,j]  + A[i,j]*p_det[i,j]
 
 prev_flex <- (sum(prevY[,])-sum(prevX[,]))/sum(den[age0:age1])
 
-output(prev_flex) <- prev_flex
+output(prev_flexi) <- prev_flex
 
 
 output(age59)<-age59
@@ -545,7 +570,26 @@ dim(clin_inc0to5) <- c(age05,nh)
 clin_inc0to5[1:age05,] <- clin_inc[i,j]
 output(inc05) <- sum(clin_inc0to5)/sum(den[1:age05])
 
+# Compute clinical incidence for 0-14 age bracket
+dim(clin_inc0to14) <- c(age14,nh)
+clin_inc0to14[1:age14,] <- clin_inc[i,j]
+output(inc014) <- sum(clin_inc0to14)/sum(den[1:age14])
+
 output(inc) <- sum(clin_inc[,])
+
+# Severe incidence for under-5s
+dim(sev_inc0to5) <- c(age05,nh)
+sev_inc0to5[1:age05,] <- sev_inc[i,j]
+output(sev_inc05) <- sum(sev_inc0to5)/sum(den[1:age05])
+
+# Compute clinical incidence for 0-14 age bracket
+dim(sev_inc0to14) <- c(age14,nh)
+sev_inc0to14[1:age14,] <- sev_inc[i,j]
+output(sev_inc014) <- sum(sev_inc0to14)/sum(den[1:age14])
+
+# Total severe incidence
+output(sev_inc_all) <- sum(sev_inc[,])
+output(sev_prob_init) <- sev_prob
 
 
 # Param checking outputs

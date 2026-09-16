@@ -7,7 +7,6 @@ Description: A tool for AnteNatal Assessment of Temporal Malaria Epidemiology us
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 URL: https://github.com/mrc-ide/anatembea,
     https://mrc-ide.github.io/anatembea/
 BugReports: https://github.com/mrc-ide/anatembea/issues
@@ -25,6 +24,7 @@ Imports:
     statmod,
     stringi,
     stringr,
+    roxygen2,
     RecordLinkage
 Remotes:
     mrc-ide/dust,
@@ -43,3 +43,4 @@ Suggests:
     cowplot,
     reshape2
 Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.0

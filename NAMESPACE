@@ -10,6 +10,7 @@ export(compare_pgmg)
 export(compare_u5)
 export(data_informed)
 export(data_process)
+export(data_process_annual)
 export(equilibrium_init_create_stripped)
 export(format_na)
 export(get_anc_from_u5)
@@ -21,17 +22,20 @@ export(load_file)
 export(match_clean)
 export(model_param_list_create)
 export(run_pmcmc)
+export(run_pmcmc_annual)
 export(transform_init)
 export(user_informed)
 importFrom(RecordLinkage,levenshteinSim)
 importFrom(statmod,gauss.quad.prob)
-importFrom(stats,coef)
-importFrom(stats,dbinom)
-importFrom(stats,dgamma)
-importFrom(stats,dnorm)
-importFrom(stats,median)
-importFrom(stats,rgamma)
-importFrom(stats,rlnorm)
-importFrom(stats,rnorm)
+importFrom(stats,
+  coef,
+  dbinom,
+  dgamma,
+  dnorm,
+  median,
+  rgamma,
+  rlnorm,
+  rnorm
+)
 importFrom(stringi,stri_trans_general)
 importFrom(utils,read.csv)

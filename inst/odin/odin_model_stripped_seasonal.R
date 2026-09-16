@@ -27,6 +27,7 @@ rD <- user() #  rate from D -> A
 rU <- user() # rate of clearance of subpatent infection U -> S
 rP <- user() # rate at which prophylaxis wears off P -> S
 DY <- user()
+sev_prob <- user()  # Probability that clinical case becomes severe
 
 # S - SUSCEPTIBLE
 init_S[,] <- user()
@@ -104,6 +105,12 @@ clin_inc[1:na, 1:nh] <- phi[i,j]*FOI[i,j]*Y[i,j]
 #output(phi)<-phi
 #output(FOI)<-FOI
 #output(Y)<-Y
+
+# Severe incidence calculation
+dim(sev_inc) <- c(na,nh)
+sev_inc[1:na, 1:nh] <- sev_prob * clin_inc[i,j]
+output(sev_inc) <- sev_inc
+
 # Sum compartments over all age, heterogeneity and intervention categories
 Sh <- sum(S[,])
 Th <- sum(T[,])
@@ -410,6 +417,9 @@ dim(den) <- na
 # index of the age vector above 59 months
 age59 <- user(integer=TRUE)
 age05 <- user(integer=TRUE)
+age14 <- user(integer=TRUE)
+age15 <- user(integer=TRUE)
+
 age_flex_length <- user(integer=TRUE)
 age0 <- user(integer=TRUE)
 age1 <- user(integer=TRUE)
@@ -434,7 +444,28 @@ dim(clin_inc0to5) <- c(age05,nh)
 clin_inc0to5[1:age05,] <- clin_inc[i,j]
 output(inc05) <- sum(clin_inc0to5)/sum(den[1:age05])
 
+# Compute clinical incidence for 0-14 age bracket
+dim(clin_inc0to14) <- c(age14,nh)
+clin_inc0to14[1:age14,] <- clin_inc[i,j]
+output(inc014) <- sum(clin_inc0to14)/sum(den[1:age14])
+
 output(inc) <- sum(clin_inc[,])
+
+# Severe incidence for under-5s
+dim(sev_inc0to5) <- c(age05,nh)
+sev_inc0to5[1:age05,] <- sev_inc[i,j]
+output(sev_inc05) <- sum(sev_inc0to5)/sum(den[1:age05])
+
+# Compute clinical incidence for 0-14 age bracket
+dim(sev_inc0to14) <- c(age14,nh)
+sev_inc0to14[1:age14,] <- sev_inc[i,j]
+output(sev_inc014) <- sum(sev_inc0to14)/sum(den[1:age14])
+
+# Total severe incidence
+output(sev_inc_all) <- sum(sev_inc[,])
+
+output(sev_prob_init) <- sev_prob
+
 
 EIR_agg[,] <- EIR[i,j]* DY /(rel_foi[j] * foi_age[i])
 dim(EIR_agg) <- c(na,nh)
@@ -492,6 +523,8 @@ output(den_init[]) <- den[i]
 dim(den_init) <- c(na)
 output(age59_init) <- age59
 output(age05_init) <- age05
+output(age14_init) <- age14
+output(age15_init) <- age15
 output(age_init[]) <- age[i]
 dim(age_init) <- c(na)
 output(age0_init) <- age0
