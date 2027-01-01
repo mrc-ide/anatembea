@@ -11,6 +11,10 @@
   that never reached the old limit give the same results; runs that stopped with
   this error can now continue. The value used is returned in
   `ode_control$step_size_min`.
+- Added a beta-binomial likelihood to `run_pmcmc()` and `setup_pmcmc()`, for data
+  that vary more between months than a binomial allows. Use
+  `likelihood = "betabinomial"` and set `overdispersion`, which has no default.
+  The binomial likelihood remains the default and gives the same results.
 
 # anatembea 1.1.0
 

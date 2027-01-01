@@ -4,7 +4,7 @@
 \alias{compare_pgmg}
 \title{Compare function to calculate likelihood}
 \usage{
-compare_pgmg(state, observed, pars = NULL)
+compare_pgmg(state, observed, pars = NULL, overdispersion = NULL)
 }
 \arguments{
 \item{state}{Model output. Default = NULL}
@@ -12,6 +12,9 @@ compare_pgmg(state, observed, pars = NULL)
 \item{observed}{Oberved data. Default = NULL}
 
 \item{pars}{Parameters, optional.}
+
+\item{overdispersion}{Correlation between test results in the same month
+and group, for a beta-binomial likelihood. \code{NULL} gives a binomial one.}
 }
 \description{
 \code{compare_pgmg} Compare function that compares observed data with model estimate

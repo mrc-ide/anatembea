@@ -284,6 +284,26 @@ transform_init <- function(final_state = NULL){
 }
 
 #------------------------------------------------
+# Log probability of the number of positive tests. With `overdispersion` (rho),
+# prevalence varies around `prob` between months following a beta distribution
+# with shapes prob * (1 - rho) / rho and (1 - prob) * (1 - rho) / rho. The mean
+# is unchanged and the variance is multiplied by 1 + (tested - 1) * rho.
+log_density_positive <- function(positive, tested, prob, overdispersion = NULL) {
+  ll <- dbinom(x = positive, size = tested, prob = prob, log = TRUE)
+  possible <- isTRUE(positive >= 0 && positive <= tested)
+  if (is.null(overdispersion) || !possible) {
+    return(ll)
+  }
+  # At a prevalence of exactly 0 or 1 the two likelihoods are the same.
+  i <- which(prob > 0 & prob < 1 & is.finite(ll))
+  scale <- (1 - overdispersion) / overdispersion
+  a <- prob[i] * scale
+  b <- (1 - prob[i]) * scale
+  ll[i] <- lchoose(tested, positive) +
+    lbeta(positive + a, tested - positive + b) - lbeta(a, b)
+  ll
+}
+#------------------------------------------------
 #' Compare function to calculate likelihood
 #'
 #' \code{compare_u5} Compare function that compares observed data with model estimate
@@ -293,19 +313,20 @@ transform_init <- function(final_state = NULL){
 #' @param state Model output. Default = NULL
 #' @param observed Oberved data. Default = NULL
 #' @param pars Parameters, optional.
+#' @param overdispersion Correlation between test results in the same month
+#'   and group, for a beta-binomial likelihood. `NULL` gives a binomial one.
 #'
 #' @export
-compare_u5 <- function(state, observed, pars = NULL) {
+compare_u5 <- function(state, observed, pars = NULL,
+                       overdispersion = NULL) {
   # print('in compare function')
   # cat('Observed positive:\n',observed$positive,'\n')
   # cat('Observed tested:\n',observed$tested,'\n')
   # cat('Estimated prevalence:\n',state[1,],'\n')
   if(is.na(observed$positive)) {
     return(numeric(length(state[1,])))}
-  ll <- dbinom(x = observed$positive,
-         size = observed$tested,
-         prob = state[1,],
-         log = TRUE)
+  ll <- log_density_positive(observed$positive, observed$tested,
+                             state[1,], overdispersion)
   # print(ll)
   return(ll)
 }
@@ -320,16 +341,17 @@ compare_u5 <- function(state, observed, pars = NULL) {
 #' @param state Model output. Default = NULL
 #' @param observed Oberved data. Default = NULL
 #' @param pars Parameters, optional.
+#' @param overdispersion Correlation between test results in the same month
+#'   and group, for a beta-binomial likelihood. `NULL` gives a binomial one.
 #'
 #' @export
-compare_pg <- function(state, observed, pars = NULL) {
+compare_pg <- function(state, observed, pars = NULL,
+                       overdispersion = NULL) {
   if(is.na(observed$positive)) {
     return(numeric(length(state[1,])))}
 
-  ll_pg <- dbinom(x = observed$positive,
-                  size = observed$tested,
-                  prob = state['prev_pg',],
-                  log = TRUE)
+  ll_pg <- log_density_positive(observed$positive, observed$tested,
+                                state['prev_pg',], overdispersion)
 
   return(ll_pg)
 }
@@ -345,16 +367,17 @@ compare_pg <- function(state, observed, pars = NULL) {
 #' @param state Model output. Default = NULL
 #' @param observed Oberved data. Default = NULL
 #' @param pars Parameters, optional.
+#' @param overdispersion Correlation between test results in the same month
+#'   and group, for a beta-binomial likelihood. `NULL` gives a binomial one.
 #'
 #' @export
-compare_mg <- function(state, observed, pars = NULL) {
+compare_mg <- function(state, observed, pars = NULL,
+                       overdispersion = NULL) {
   if(is.na(observed$positive)) {
     return(numeric(length(state[1,])))}
 
-  ll_mg <- dbinom(x = observed$positive,
-                  size = observed$tested,
-                  prob = state['prev_mg',],
-                  log = TRUE)
+  ll_mg <- log_density_positive(observed$positive, observed$tested,
+                                state['prev_mg',], overdispersion)
 
   return(ll_mg)
 }
@@ -369,18 +392,17 @@ compare_mg <- function(state, observed, pars = NULL) {
 #' @param state Model output. Default = NULL
 #' @param observed Oberved data. Default = NULL
 #' @param pars Parameters, optional.
+#' @param overdispersion Correlation between test results in the same month
+#'   and group, for a beta-binomial likelihood. `NULL` gives a binomial one.
 #'
 #' @export
-compare_pgmg <- function(state, observed, pars = NULL) {
-  ll_pg <- dbinom(x = observed$positive.pg,
-                          size = observed$tested.pg,
-                          prob = state['prev_pg',],
-                          log = TRUE)
+compare_pgmg <- function(state, observed, pars = NULL,
+                         overdispersion = NULL) {
+  ll_pg <- log_density_positive(observed$positive.pg, observed$tested.pg,
+                                state['prev_pg',], overdispersion)
 
-  ll_mg <- dbinom(x = observed$positive.mg,
-                          size = observed$tested.mg,
-                          prob = state['prev_mg',],
-                          log = TRUE)
+  ll_mg <- log_density_positive(observed$positive.mg, observed$tested.mg,
+                                state['prev_mg',], overdispersion)
   if(is.na(observed$positive.pg)) {
     ll_pg<- numeric(length(state[1,]))}
   if(is.na(observed$positive.mg)) {
@@ -399,16 +421,17 @@ compare_pgmg <- function(state, observed, pars = NULL) {
 #' @param state Model output. Default = NULL
 #' @param observed Oberved data. Default = NULL
 #' @param pars Parameters, optional.
+#' @param overdispersion Correlation between test results in the same month
+#'   and group, for a beta-binomial likelihood. `NULL` gives a binomial one.
 #'
 #' @export
-compare_ancall <- function(state, observed, pars = NULL) {
+compare_ancall <- function(state, observed, pars = NULL,
+                           overdispersion = NULL) {
   #skip comparison if data is missing
   if(is.na(observed$positive)) {
     return(numeric(length(state[1,])))}
-  ll <- dbinom(x = observed$positive,
-               size = observed$tested,
-               prob = state['prev_anc_all',],
-               log = TRUE)
+  ll <- log_density_positive(observed$positive, observed$tested,
+                             state['prev_anc_all',], overdispersion)
   return(ll)
 }
 #------------------------------------------------
@@ -421,16 +444,17 @@ compare_ancall <- function(state, observed, pars = NULL) {
 #' @param state Model output. Default = NULL
 #' @param observed Oberved data. Default = NULL
 #' @param pars Parameters, optional.
+#' @param overdispersion Correlation between test results in the same month
+#'   and group, for a beta-binomial likelihood. `NULL` gives a binomial one.
 #'
 #' @export
-compare_flex <- function(state, observed, pars = NULL) {
+compare_flex <- function(state, observed, pars = NULL,
+                         overdispersion = NULL) {
   #skip comparison if data is missing
   if(is.na(observed$positive)) {
     return(numeric(length(state[1,])))}
-  ll <- dbinom(x = observed$positive,
-               size = observed$tested,
-               prob = state['prev_flex',],
-               log = TRUE)
+  ll <- log_density_positive(observed$positive, observed$tested,
+                             state['prev_flex',], overdispersion)
   return(ll)
 }
 #------------------------------------------------
