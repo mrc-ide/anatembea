@@ -120,5 +120,6 @@ and is the default for backward compatibility.}
 \item{ode_max_steps}{Maximum ODE steps passed to \code{dust::dust_ode_control()}.}
 }
 \description{
-This function sets up and runs a particle MCMC that uses Dust, Odin and MCState
+This function sets up and runs a particle MCMC that uses Dust, Odin and MCState.
+Use \code{\link[=setup_pmcmc]{setup_pmcmc()}} to build and check the particle filter without running a pMCMC.
 }
