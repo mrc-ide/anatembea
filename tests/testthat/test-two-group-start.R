@@ -46,8 +46,11 @@ test_that("a supplied target prevalence is still used", {
   expect_equal(setup$model_parameters$target_prev, 0.2)
 })
 
-test_that("first-year data without positives gives a clear error", {
+test_that("first-year data with all negative or all positive tests gives a clear error", {
   data <- two_group_data(0.3)
   data$pg$positive <- 0
   expect_error(two_group_setup("pgmg", data, "mg"), "at least one positive")
+
+  data$pg$positive <- data$pg$tested
+  expect_error(two_group_setup("pgmg", data, "mg"), "one negative test")
 })
