@@ -58,6 +58,50 @@ test_that("setup_pmcmc passes the ODE settings to the filter", {
   expect_equal(control$max_steps, 12345)
 })
 
+test_that("the minimum ODE step reaches the compiled model", {
+  skip_on_cran()
+  model_floor <- function(setup) {
+    pars <- setup$parameters$model(c(volatility = 0.5))
+    setup$filter$run_begin(pars)$model$ode_control()$step_size_min
+  }
+  expect_equal(model_floor(small_setup()), 1e-15, tolerance = 1e-12)
+  expect_equal(model_floor(small_setup(ode_step_size_min = 1e-8)), 1e-8,
+               tolerance = 1e-12)
+})
+
+test_that("a tiny leftover step stops the old minimum but not the default", {
+  skip_on_cran()
+  # Stopping twice, 1e-10 days apart, forces the tiny step that the solver takes
+  # when it ends just before a scheduled update.
+  run_past_tiny_step <- function(...) {
+    setup <- small_setup(...)
+    model <- setup$filter$run_begin(
+      setup$parameters$model(c(volatility = 0.5)))$model
+    start <- model$time()
+    model$run(start + 1)
+    model$run(start + 1 + 1e-10)
+    model$run(start + 2)
+  }
+  expect_error(run_past_tiny_step(ode_step_size_min = 1e-8), "step too small")
+  expect_true(all(is.finite(run_past_tiny_step())))
+})
+
+test_that("the minimum ODE step does not change an ordinary run", {
+  skip_on_cran()
+  likelihood <- function(...) {
+    setup <- small_setup(...)
+    set.seed(1)
+    setup$filter$run(setup$parameters$model(c(volatility = 0.5)))
+  }
+  expect_identical(likelihood(), likelihood(ode_step_size_min = 1e-8))
+})
+
+test_that("setup_pmcmc rejects an invalid minimum ODE step", {
+  for (bad in list(0, -1, NA_real_, c(1e-8, 1e-9), "small")) {
+    expect_error(small_setup(ode_step_size_min = bad), "single positive number")
+  }
+})
+
 test_that("log likelihood is unchanged when there is no random variation", {
   skip_on_cran()
   # With volatility at zero every particle follows the same path, so these values
@@ -106,4 +150,5 @@ test_that("run_pmcmc gives the same result as running its setup directly", {
   expect_equal(result$pars, as.data.frame(direct$pars))
   expect_equal(result$probs, as.data.frame(direct$probabilities))
   expect_equal(result$history, direct$trajectories$state)
+  expect_equal(result$ode_control$step_size_min, 1e-15, tolerance = 1e-12)
 })

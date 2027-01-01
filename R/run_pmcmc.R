@@ -61,6 +61,11 @@ pmcmc_trajectories <- function(pmcmc_run) {
 #' @param ode_atol Absolute tolerance passed to `dust::dust_ode_control()`.
 #' @param ode_rtol Relative tolerance passed to `dust::dust_ode_control()`.
 #' @param ode_max_steps Maximum ODE steps passed to `dust::dust_ode_control()`.
+#' @param ode_step_size_min Smallest step, in days, that the ODE solver may take
+#'          before stopping with "step too small". The default, 1e-15, is lower
+#'          than the `dust` default of 1e-8, which can stop a valid run when a
+#'          step ends just before a scheduled update. Use 1e-8 to reproduce how
+#'          version 1.1.0 handled these cases.
 #' @export
 run_pmcmc <- function(data_raw=NULL,
                       data_raw_pg=NULL,
@@ -96,7 +101,8 @@ run_pmcmc <- function(data_raw=NULL,
                       output_level = c("diagnostic", "standard", "minimal"),
                       ode_atol = 1e-6,
                       ode_rtol = 1e-6,
-                      ode_max_steps = 1e7){
+                      ode_max_steps = 1e7,
+                      ode_step_size_min = 1e-15){
   output_level <- match.arg(output_level)
   setup <- setup_pmcmc(data_raw = data_raw,
                        data_raw_pg = data_raw_pg,
@@ -122,7 +128,8 @@ run_pmcmc <- function(data_raw=NULL,
                        output_level = output_level,
                        ode_atol = ode_atol,
                        ode_rtol = ode_rtol,
-                       ode_max_steps = ode_max_steps)
+                       ode_max_steps = ode_max_steps,
+                       ode_step_size_min = ode_step_size_min)
   n_threads <- setup$n_threads
 
   set.seed(seed) #To reproduce pMCMC results
@@ -171,7 +178,8 @@ run_pmcmc <- function(data_raw=NULL,
                     save_trajectories = save_trajectories,
                     ode_control = list(atol = ode_atol,
                                        rtol = ode_rtol,
-                                       max_steps = ode_max_steps))
+                                       max_steps = ode_max_steps,
+                                       step_size_min = ode_step_size_min))
 
   return(to_return)
 }

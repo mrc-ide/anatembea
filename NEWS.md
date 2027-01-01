@@ -5,6 +5,12 @@
   arguments and results are unchanged.
 - Added tests for the likelihoods, equilibrium, particle filter and complete
   pMCMC runs.
+- Added `ode_step_size_min` to `run_pmcmc()` and `setup_pmcmc()`. Its default,
+  1e-15, replaces the `dust` default of 1e-8, which could stop a valid run with
+  "step too small" when a solver step ended just before a scheduled update. Runs
+  that never reached the old limit give the same results; runs that stopped with
+  this error can now continue. The value used is returned in
+  `ode_control$step_size_min`.
 
 # anatembea 1.1.0
 
