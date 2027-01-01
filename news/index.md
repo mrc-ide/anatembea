@@ -1,5 +1,16 @@
 # Changelog
 
+## anatembea (development version)
+
+- Added
+  [`setup_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/setup_pmcmc.md),
+  which prepares the data, model, particle filter and parameters without
+  running a pMCMC.
+  [`run_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/run_pmcmc.md)
+  now uses it internally; its arguments and results are unchanged.
+- Added tests for the likelihoods, equilibrium, particle filter and
+  complete pMCMC runs.
+
 ## anatembea 1.1.0
 
 - Added opt-in pMCMC output modes that reduce runtime and memory use

@@ -106,6 +106,8 @@ For an example implementation, check out the vignette at
   : Model Parameter List Creation
 - [`run_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/run_pmcmc.md)
   : Run a pMCMC
+- [`setup_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/setup_pmcmc.md)
+  : Set up the particle filter and parameters for a pMCMC
 - [`sim_data_tanzania`](https://mrc-ide.github.io/anatembea/reference/sim_data_tanzania.md)
   : Tanzania site simulated data
 - [`transform_init()`](https://mrc-ide.github.io/anatembea/reference/transform_init.md)

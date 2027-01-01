@@ -1,7 +1,9 @@
 # Run a pMCMC
 
 This function sets up and runs a particle MCMC that uses Dust, Odin and
-MCState
+MCState. Use
+[`setup_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/setup_pmcmc.md)
+to build and check the particle filter without running a pMCMC.
 
 ## Usage
 
@@ -81,7 +83,7 @@ run_pmcmc(
 - max_param:
 
   Ceiling for proposed stochastic parameter (either EIR or betaa) values
-  (default = 1000)
+  (default = 125)
 
 - prop_treated:
 
@@ -102,7 +104,7 @@ run_pmcmc(
 
 - n_workers:
 
-  Number of workers (default = 4)
+  Number of workers (default = 1)
 
 - state_check:
 
@@ -123,11 +125,12 @@ run_pmcmc(
 
 - seasonality_on:
 
-  Toggle seasonality model run before observed time period (default = 1)
+  Toggle seasonality model run before observed time period (default =
+  TRUE)
 
 - seasonality_check:
 
-  Toggle saving values of seasonality equilibrium (default = 1)
+  Toggle saving values of seasonality equilibrium (default = FALSE)
 
 - check_flexibility:
 
@@ -140,7 +143,7 @@ run_pmcmc(
 - start_pf_time:
 
   Number of days before first observation that particle filter will
-  start (default = 30)
+  start (default = 30 \* 12)
 
 - particle_tune:
 
@@ -159,8 +162,8 @@ run_pmcmc(
 
 - initial:
 
-  Is the initial equilibrium state informed by the user
-  ('user-informed') or by the observed data ('fitted')?
+  Is the initial equilibrium state informed by the user ('informed', the
+  default) or by the observed data ('fitted')?
 
 - save_state:
 

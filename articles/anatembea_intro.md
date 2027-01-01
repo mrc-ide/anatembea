@@ -204,15 +204,15 @@ result <- anatembea::run_pmcmc(data_raw=tanga_data_slim,
 #> ** this is package ‘odin.model.stripped.seasonal12e978e6’ version ‘0.0.1’
 #> ** using staged installation
 #> ** libs
-#> using C compiler: ‘gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0’
-#> gcc -std=gnu2x -I"/opt/R/4.6.1/lib/R/include" -DNDEBUG   -I/usr/local/include    -fpic  -g -O2  -UNDEBUG -Wall -pedantic -g -O0 -fdiagnostics-color=always -c odin.c -o odin.o
+#> using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+#> gcc -I"/opt/R/4.6.2/lib/R/include" -DNDEBUG   -I/usr/local/include    -fpic  -g -O2  -UNDEBUG -Wall -pedantic -g -O0 -fdiagnostics-color=always -c odin.c -o odin.o
 #> odin.c: In function ‘odin_model_stripped_seasonal_initial_conditions’:
 #> odin.c:2309:10: warning: unused variable ‘t’ [-Wunused-variable]
 #>  2309 |   double t = scalar_real(t_ptr, "t");
 #>       |          ^
-#> gcc -std=gnu2x -I"/opt/R/4.6.1/lib/R/include" -DNDEBUG   -I/usr/local/include    -fpic  -g -O2  -UNDEBUG -Wall -pedantic -g -O0 -fdiagnostics-color=always -c registration.c -o registration.o
-#> gcc -std=gnu2x -shared -L/opt/R/4.6.1/lib/R/lib -L/usr/local/lib -o odin.model.stripped.seasonal12e978e6.so odin.o registration.o -L/opt/R/4.6.1/lib/R/lib -lR
-#> installing to /tmp/RtmpOXSvMR/devtools_install_1bf355715e28/00LOCK-file1bf371d12461/00new/odin.model.stripped.seasonal12e978e6/libs
+#> gcc -I"/opt/R/4.6.2/lib/R/include" -DNDEBUG   -I/usr/local/include    -fpic  -g -O2  -UNDEBUG -Wall -pedantic -g -O0 -fdiagnostics-color=always -c registration.c -o registration.o
+#> gcc -shared -L/opt/R/4.6.2/lib/R/lib -L/usr/local/lib -o odin.model.stripped.seasonal12e978e6.so odin.o registration.o -L/opt/R/4.6.2/lib/R/lib -lR
+#> installing to /tmp/RtmpV1NUgz/devtools_install_1db871d406d4/00LOCK-file1db8478c716e/00new/odin.model.stripped.seasonal12e978e6/libs
 #> ** checking absolute paths in shared objects and dynamic libraries
 #> * DONE (odin.model.stripped.seasonal12e978e6)
 #> Unused equation: age_flex_length
@@ -220,8 +220,8 @@ result <- anatembea::run_pmcmc(data_raw=tanga_data_slim,
 #> Optimizing initial EIR based on target prevalence.
 #> Initial EIR set to 29.3.
 #> Running chain 1 / 1
-#> Finished 10 steps in 48 secs
-#> pMCMC completed in 52.8 seconds
+#> Finished 10 steps in 38 secs
+#> pMCMC completed in 41.5 seconds
 ```
 
 ## Visualising output

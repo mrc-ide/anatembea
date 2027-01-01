@@ -234,17 +234,17 @@ provenance <- list(
 
 provenance
 #> $recorded_at
-#> [1] "2026-08-26 08:34:33"
+#> [1] "2027-01-01 10:50:42"
 #> 
 #> $R
-#> [1] "R version 4.6.1 (2026-06-24)"
+#> [1] "R version 4.6.2 (2026-10-29)"
 #> 
 #> $packages
-#> anatembea   mcstate      dust odin.dust      odin 
-#>   "1.1.0"  "0.9.22"  "0.15.3"  "0.3.13"  "1.5.12" 
+#>    anatembea      mcstate         dust    odin.dust         odin 
+#> "1.1.0.9000"     "0.9.22"     "0.15.3"     "0.3.13"     "1.5.12" 
 #> 
 #> $git_commit
-#> [1] "8e4f3fd7afe16cb5fda63bc7cce215a3ab0dcf7f"
+#> [1] "4c26791fb79860fb6cd5d83c6b8e037f5954628e"
 #> 
 #> $seeds
 #>   smoke   pilot scale_1 
