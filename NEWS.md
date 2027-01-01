@@ -5,6 +5,10 @@
   arguments and results are unchanged.
 - Added tests for the likelihoods, equilibrium, particle filter and complete
   pMCMC runs.
+- Fixed `comparison = "pgmg"` and `"pgsg"`, which failed with "invalid function
+  value in 'optimize'" unless `target_prev` was supplied. The starting level now
+  comes from first-year prevalence in primigravidae, converted to prevalence in
+  children under 5. Other comparisons are unchanged.
 
 # anatembea 1.1.0
 
