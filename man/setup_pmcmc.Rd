@@ -52,7 +52,7 @@ given a target prevalence in under 5yos or 2 to 10 year olds}
 
 \item{proposal_matrix}{Proposal matrix for MCMC parameters}
 
-\item{max_param}{Ceiling for proposed stochastic parameter (either EIR or betaa) values (default = 1000)}
+\item{max_param}{Ceiling for proposed stochastic parameter (either EIR or betaa) values (default = 125)}
 
 \item{prop_treated}{Proportion of clinical cases that receive effective treatment (default = 40\%)}
 
@@ -66,13 +66,13 @@ If state_check = FALSE, no values are printed}
 
 \item{admin_unit}{Name of administrative unit (needed if using seasonality model)}
 
-\item{seasonality_on}{Toggle seasonality model run before observed time period (default = 1)}
+\item{seasonality_on}{Toggle seasonality model run before observed time period (default = TRUE)}
 
 \item{check_flexibility}{Toggle saving values of flexibility period}
 
 \item{seed}{Allows user to specify a seed (default = 1L)}
 
-\item{start_pf_time}{Number of days before first observation that particle filter will start (default = 30)}
+\item{start_pf_time}{Number of days before first observation that particle filter will start (default = 30 * 12)}
 
 \item{particle_tune}{Logical to determine if tuning the number of particles should be performed.}
 
@@ -82,7 +82,7 @@ the model or 'pgmg' which calculates prevalence in primigravid and
 multigravid pregnant women for comparison with observed ANC data. c('u5','pg','sg','mg','pgmg','pgsg','ancall')
 If in a format XtoY, where X and Y are two numbers, will compare to general population between those two ages.}
 
-\item{initial}{Is the initial equilibrium state informed by the user ('user-informed') or by the observed data ('fitted')?}
+\item{initial}{Is the initial equilibrium state informed by the user ('informed', the default) or by the observed data ('fitted')?}
 
 \item{output_level}{Amount of model output to retain in the particle-filter
 state index. \code{"minimal"} keeps only likelihood inputs, \code{"standard"}

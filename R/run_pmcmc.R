@@ -22,24 +22,24 @@ pmcmc_trajectories <- function(pmcmc_run) {
 #'                    given a target prevalence in under 5yos or 2 to 10 year olds
 #' @param target_prev_group Age group used for target prevalence ('u5' or '2to10')
 #' @param proposal_matrix Proposal matrix for MCMC parameters
-#' @param max_param Ceiling for proposed stochastic parameter (either EIR or betaa) values (default = 1000)
+#' @param max_param Ceiling for proposed stochastic parameter (either EIR or betaa) values (default = 125)
 #' @param prop_treated Proportion of clinical cases that receive effective treatment (default = 40%)
 #' @param n_steps Number of MCMC steps in a single chain (default = 500)
 #' @param n_threads Number of processing threads (default = 4)
 #' @param n_chains Number of chains (default = 1)
-#' @param n_workers Number of workers (default = 4)
+#' @param n_workers Number of workers (default = 1)
 #' @param state_check If state_check = TRUE, returns expected deriv values which should equal 0 and sets stochastic model to have EIR constant at init_EIR
 #'                    If state_check = TRUE and seasonality_on = 1, then the deterministic seasonal model is still run, but theta2 is forced to 1, forcing a constant seasonality profile
 #'                    If state_check = FALSE, no values are printed
 #' @param country Name of country (needed if using seasonality model)
 #' @param admin_unit Name of administrative unit (needed if using seasonality model)
-#' @param seasonality_on Toggle seasonality model run before observed time period (default = 1)
-#' @param seasonality_check Toggle saving values of seasonality equilibrium (default = 1)
+#' @param seasonality_on Toggle seasonality model run before observed time period (default = TRUE)
+#' @param seasonality_check Toggle saving values of seasonality equilibrium (default = FALSE)
 #' @param check_flexibility Toggle saving values of flexibility period
 #' @param seed Allows user to specify a seed (default = 1L)
-#' @param start_pf_time Number of days before first observation that particle filter will start (default = 30)
+#' @param start_pf_time Number of days before first observation that particle filter will start (default = 30 * 12)
 #' @param particle_tune Logical to determine if tuning the number of particles should be performed.
-#' @param initial Is the initial equilibrium state informed by the user ('user-informed') or by the observed data ('fitted')?
+#' @param initial Is the initial equilibrium state informed by the user ('informed', the default) or by the observed data ('fitted')?
 #' @param comparison The comparison function to be used. Either 'u5' which
 #'          equates the observed prevalence to prevalence under 5 years old in
 #'          the model or 'pgmg' which calculates prevalence in primigravid and
