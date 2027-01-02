@@ -1,6 +1,10 @@
-# anatembea (development version)
+# anatembea 2.0.0
 
 ## Changes that affect results
+
+The same call can give different results from version 1.1.0. To repeat an earlier
+analysis, install the version it used:
+`remotes::install_github("mrc-ide/anatembea@v1.1.0")`.
 
 - `run_pmcmc()` and `setup_pmcmc()` now use a corrected mosquito model by default.
   Mosquitoes can die throughout incubation, instead of a fixed proportion being
@@ -15,7 +19,7 @@
 - With `n_chains` above 1, each chain now starts from its own random draw.
   Before, all chains started from the same point, which can hide poor convergence.
 
-## Other changes
+## New features and fixes
 
 - Added `setup_pmcmc()`, which prepares the data, model, particle filter and
   parameters without running a pMCMC. `run_pmcmc()` now uses it internally, which

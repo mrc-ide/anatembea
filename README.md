@@ -12,12 +12,29 @@ For more information, see the published article in *The Lancet Microbe*: <https:
 
 ## Installation
 
-You can install the development version of *anatembea* from [GitHub](https://github.com/) with:
+The package compiles its models when you run them, so you need a C++ compiler. On
+Windows, install the version of [Rtools](https://cran.r-project.org/bin/windows/Rtools/)
+that matches your version of R.
+
+Install the latest release, version 2.0.0, with:
 
 ``` r
-# install.packages("devtools")
-devtools::install_github("mrc-ide/anatembea")
+# install.packages("remotes")
+remotes::install_github("mrc-ide/anatembea@v2.0.0")
 library(anatembea)
+```
+
+Naming the version means that everyone working on an analysis uses the same code.
+To try changes that haven't been released yet, leave out `@v2.0.0`.
+
+### Moving from version 1.1.0
+
+Version 2.0.0 uses a corrected mosquito model by default, so the same call gives
+different results from version 1.1.0. The [changelog](https://mrc-ide.github.io/anatembea/news/)
+lists every change. To repeat an analysis made with version 1.1.0, install that version:
+
+``` r
+remotes::install_github("mrc-ide/anatembea@v1.1.0")
 ```
 
 ## Reproducibility for accepted ANC pMCMC manuscript
@@ -44,3 +61,9 @@ Analysis scripts and workflow are available at:
 ## Usage
 
 For an example implementation, check out the vignette at <https://mrc-ide.github.io/anatembea/articles/anatembea_intro.html>
+
+For your own data, follow these guides in order:
+
+1. [Preparing an analysis](https://mrc-ide.github.io/anatembea/articles/preparing-an-analysis.html)
+2. [Tuning](https://mrc-ide.github.io/anatembea/articles/tuning-pmcmc.html)
+3. [Confirmation and production runs](https://mrc-ide.github.io/anatembea/articles/production-pmcmc.html)
