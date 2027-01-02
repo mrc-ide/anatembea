@@ -60,7 +60,7 @@ pmcmc_trajectories <- function(pmcmc_run) {
 #'          Defaults to `TRUE` to preserve the pre-1.1 output behaviour.
 #' @param output_level Amount of model output to retain in the particle-filter
 #'          state index. `"minimal"` keeps only likelihood inputs, `"standard"`
-#'          keeps key fitted prevalence, EIR, betaa, and under-5 incidence
+#'          keeps key fitted prevalence, EIR, betaa, and clinical incidence
 #'          outputs, and `"diagnostic"` preserves the previous full state index
 #'          and is the default for backward compatibility.
 #'
@@ -110,6 +110,10 @@ pmcmc_trajectories <- function(pmcmc_run) {
 #'   \item{started, finished, sessions}{When the run started and finished, and
 #'     how many times it was started or continued.}
 #' }
+#'
+#'   Clinical incidence in `history` is a daily rate per person: `clininc_all` for
+#'   all ages, `clininc_under5` for under 5 years, and `clininc_05`, which despite
+#'   its name covers under 7.5 years. Use [annual_incidence()] for yearly totals.
 #' @export
 run_pmcmc <- function(data_raw=NULL,
                       data_raw_pg=NULL,

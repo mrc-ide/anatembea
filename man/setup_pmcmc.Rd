@@ -95,7 +95,7 @@ If in a format XtoY, where X and Y are two numbers, will compare to general popu
 
 \item{output_level}{Amount of model output to retain in the particle-filter
 state index. \code{"minimal"} keeps only likelihood inputs, \code{"standard"}
-keeps key fitted prevalence, EIR, betaa, and under-5 incidence
+keeps key fitted prevalence, EIR, betaa, and clinical incidence
 outputs, and \code{"diagnostic"} preserves the previous full state index
 and is the default for backward compatibility.}
 

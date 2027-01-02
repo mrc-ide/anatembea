@@ -77,7 +77,9 @@ pmcmc_state_index <- function(info, comparison, output_level) {
   standard <- c(pmcmc_prevalence_state_index(info, comparison),
                 EIR = info$index$EIR_out,
                 betaa = info$index$betaa_out,
-                clininc_05 = info$index$inc05)
+                clininc_05 = info$index$inc05,
+                clininc_all = info$index$inc,
+                clininc_under5 = info$index$incunder5)
 
   if (output_level == "standard") {
     return(standard)
@@ -100,7 +102,8 @@ pmcmc_state_index <- function(info, comparison, output_level) {
     ID_out = info$index$ID_out,
     spz_rate = info$index$spz_rate,
     eff_moz_pop = info$index$eff_moz_pop,
-    moz2human_ratio = info$index$moz2human_ratio)
+    moz2human_ratio = info$index$moz2human_ratio,
+    clininc_under5 = info$index$incunder5)
 }
 
 make_pmcmc_index <- function(comparison, output_level) {
