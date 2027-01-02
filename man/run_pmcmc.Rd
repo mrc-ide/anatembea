@@ -118,7 +118,7 @@ Defaults to \code{TRUE} to preserve the pre-1.1 output behaviour.}
 
 \item{output_level}{Amount of model output to retain in the particle-filter
 state index. \code{"minimal"} keeps only likelihood inputs, \code{"standard"}
-keeps key fitted prevalence, EIR, betaa, and under-5 incidence
+keeps key fitted prevalence, EIR, betaa, and clinical incidence
 outputs, and \code{"diagnostic"} preserves the previous full state index
 and is the default for backward compatibility.}
 
@@ -177,6 +177,10 @@ and a checksum of the model file.}
 \item{started, finished, sessions}{When the run started and finished, and
 how many times it was started or continued.}
 }
+
+Clinical incidence in \code{history} is a daily rate per person: \code{clininc_all} for
+all ages, \code{clininc_under5} for under 5 years, and \code{clininc_05}, which despite
+its name covers under 7.5 years. Use \code{\link[=annual_incidence]{annual_incidence()}} for yearly totals.
 }
 \description{
 This function sets up and runs a particle MCMC that uses Dust, Odin and MCState.
