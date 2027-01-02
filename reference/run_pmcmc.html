@@ -116,7 +116,10 @@ data collection began.</p></dd>
 
 <dt id="arg-target-prev">target_prev<a class="anchor" aria-label="anchor" href="#arg-target-prev"></a></dt>
 <dd><p>Return an initial EIR value (from the equilibrium solution),
-given a target prevalence in under 5yos or 2 to 10 year olds</p></dd>
+given a target prevalence in under 5yos or 2 to 10 year olds
+If <code>NULL</code>, first-year prevalence in the data is used. For
+'pgmg' and 'pgsg', first-year prevalence in primigravidae is
+converted to prevalence in under 5yos.</p></dd>
 
 
 <dt id="arg-target-prev-group">target_prev_group<a class="anchor" aria-label="anchor" href="#arg-target-prev-group"></a></dt>

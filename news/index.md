@@ -35,6 +35,11 @@
   now uses it internally, which did not change its results.
 - Added tests for the likelihoods, equilibrium, particle filter and
   complete pMCMC runs.
+- Fixed `comparison = "pgmg"` and `"pgsg"`, which failed with “invalid
+  function value in ‘optimize’” unless `target_prev` was supplied. The
+  starting level now comes from first-year prevalence in primigravidae,
+  converted to prevalence in children under 5. Other comparisons are
+  unchanged.
 - Added `ode_step_size_min` to
   [`run_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/run_pmcmc.md)
   and

@@ -72,7 +72,10 @@ run_pmcmc(
 - target_prev:
 
   Return an initial EIR value (from the equilibrium solution), given a
-  target prevalence in under 5yos or 2 to 10 year olds
+  target prevalence in under 5yos or 2 to 10 year olds If `NULL`,
+  first-year prevalence in the data is used. For 'pgmg' and 'pgsg',
+  first-year prevalence in primigravidae is converted to prevalence in
+  under 5yos.
 
 - target_prev_group:
 
