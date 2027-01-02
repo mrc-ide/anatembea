@@ -29,7 +29,8 @@ setup_pmcmc(
   output_level = c("diagnostic", "standard", "minimal"),
   ode_atol = 1e-06,
   ode_rtol = 1e-06,
-  ode_max_steps = 1e+07
+  ode_max_steps = 1e+07,
+  ode_step_size_min = 1e-15
 )
 }
 \arguments{
@@ -95,6 +96,12 @@ and is the default for backward compatibility.}
 \item{ode_rtol}{Relative tolerance passed to \code{dust::dust_ode_control()}.}
 
 \item{ode_max_steps}{Maximum ODE steps passed to \code{dust::dust_ode_control()}.}
+
+\item{ode_step_size_min}{Smallest step, in days, that the ODE solver may take
+before stopping with "step too small". The default, 1e-15, is lower
+than the \code{dust} default of 1e-8, which can stop a valid run when a
+step ends just before a scheduled update. Use 1e-8 to reproduce how
+version 1.1.0 handled these cases.}
 }
 \value{
 A list of class \code{anatembea_setup} with elements:

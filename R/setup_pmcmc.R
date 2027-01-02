@@ -193,8 +193,13 @@ setup_pmcmc <- function(data_raw = NULL,
                         output_level = c("diagnostic", "standard", "minimal"),
                         ode_atol = 1e-6,
                         ode_rtol = 1e-6,
-                        ode_max_steps = 1e7){
+                        ode_max_steps = 1e7,
+                        ode_step_size_min = 1e-15){
   output_level <- match.arg(output_level)
+  if (!is.numeric(ode_step_size_min) || length(ode_step_size_min) != 1 ||
+      !is.finite(ode_step_size_min) || ode_step_size_min <= 0) {
+    stop("`ode_step_size_min` must be a single positive number")
+  }
   ##Merge primigrav and multigrav datasets if necessary.
   if(comparison=='pgmg' | comparison=='pgsg'){
     data_raw_pg <- format_na(data_raw_pg)
@@ -295,7 +300,8 @@ setup_pmcmc <- function(data_raw = NULL,
   pf <- mcstate::particle_filter$new(data, model, n_particles, compare_funct,
                                      index = index, seed = seed,
                                      stochastic_schedule = stochastic_schedule,
-                                     ode_control = dust::dust_ode_control(max_steps = ode_max_steps, atol = ode_atol, rtol = ode_rtol,debug_record_step_times=FALSE),
+                                     ode_control = dust::dust_ode_control(max_steps = ode_max_steps, atol = ode_atol, rtol = ode_rtol,
+                                                                          step_size_min = ode_step_size_min, debug_record_step_times=FALSE),
                                      n_threads = n_threads)
 
   structure(list(filter = pf,
