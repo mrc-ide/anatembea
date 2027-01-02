@@ -24,18 +24,29 @@ remotes::install_github("mrc-ide/anatembea@v2.0.0")
 library(anatembea)
 ```
 
-Naming the version means that everyone working on an analysis uses the same code.
 To try changes that haven't been released yet, leave out `@v2.0.0`.
+
+### Repeating an analysis
+
+`@v2.0.0` fixes the version of *anatembea*, but not the packages that run the model
+and particle filter. Version 2.0.0 was tested with `dust` 0.15.3, `odin.dust` 0.3.13,
+`mcstate` 0.9.22 and `odin` 1.5.11. Each result records the versions of R and these
+packages in `run_info$versions`. To repeat an analysis, use the same versions. A tool
+such as [renv](https://rstudio.github.io/renv/) can save and restore them all.
 
 ### Moving from version 1.1.0
 
 Version 2.0.0 uses a corrected mosquito model by default, so the same call gives
 different results from version 1.1.0. The [changelog](https://mrc-ide.github.io/anatembea/news/)
-lists every change. To repeat an analysis made with version 1.1.0, install that version:
+lists every change. To repeat an analysis made with version 1.1.0, first install that version:
 
 ``` r
 remotes::install_github("mrc-ide/anatembea@v1.1.0")
 ```
+
+Version 1.1.0 drew its starting values before using `seed`. To repeat a run exactly,
+you also need the state of R's random numbers from just before the original call. If
+the original script called `set.seed()`, run the same code from there.
 
 ## Reproducibility for accepted ANC pMCMC manuscript
 
