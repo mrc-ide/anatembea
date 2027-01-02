@@ -23,7 +23,7 @@ test_that("setup_pmcmc and run_pmcmc share the same arguments and defaults", {
   expect_setequal(
     setdiff(names(run_args), names(setup_args)),
     c("n_steps", "n_chains", "n_workers", "seasonality_check", "save_state",
-      "save_trajectories")
+      "save_trajectories", "progress_dir", "save_every")
   )
 })
 

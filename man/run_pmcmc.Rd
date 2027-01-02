@@ -39,7 +39,9 @@ run_pmcmc(
   ode_step_size_min = 1e-15,
   likelihood = c("binomial", "betabinomial"),
   overdispersion = NULL,
-  mosquito_model = c("corrected", "original")
+  mosquito_model = c("corrected", "original"),
+  progress_dir = NULL,
+  save_every = 100
 )
 }
 \arguments{
@@ -70,7 +72,8 @@ given a target prevalence in under 5yos or 2 to 10 year olds}
 
 \item{n_threads}{Number of processing threads (default = 4)}
 
-\item{n_chains}{Number of chains (default = 1)}
+\item{n_chains}{Number of chains (default = 1). Each chain starts from its own
+random draw from the priors.}
 
 \item{n_workers}{Number of workers (default = 1)}
 
@@ -88,7 +91,9 @@ If state_check = FALSE, no values are printed}
 
 \item{check_flexibility}{Toggle saving values of flexibility period}
 
-\item{seed}{Allows user to specify a seed (default = 1L)}
+\item{seed}{Seed for all random numbers, including the starting parameter
+values (default = 1L). The same seed and settings give the same
+result. Give each separate run of the same data a different seed.}
 
 \item{start_pf_time}{Number of days before first observation that particle filter will start (default = 30 * 12)}
 
@@ -145,6 +150,33 @@ proportion at the end, which gives lower survival and can make the
 number of incubating mosquitoes slightly negative if emergence almost
 stops. Use \code{"original"} to reproduce results from version 1.1.0 and
 earlier.}
+
+\item{progress_dir}{Folder in which to save progress, so that an interrupted
+run can continue. The default, \code{NULL}, saves nothing. Use a new folder
+for each run. To continue a run, make the same call again: the result
+is identical to an uninterrupted run. With one chain, a larger
+\code{n_steps} continues a finished run for longer.
+The folder includes a copy of the data.}
+
+\item{save_every}{Number of steps between saves when \code{progress_dir} is set
+(default = 100).}
+}
+\value{
+A list with the samples (\code{pars}, \code{probs} and both together in \code{mcmc}),
+the chain each sample came from (\code{chain}), fitted trajectories (\code{history},
+with dimensions value, sample and time, and \code{times}, in days), the main
+settings, and \code{run_info}, which records how to repeat the run:
+\describe{
+\item{settings}{Every argument except the data, \code{progress_dir} and \code{save_every}.}
+\item{data}{A checksum and totals for each data set, not the data itself.}
+\item{start}{Starting parameter values, with one column per chain.}
+\item{versions, platform, model_md5}{Package versions, the operating system
+and a checksum of the model file.}
+\item{time_origin}{The date of day 0 in \code{times}.}
+\item{months_tested}{Months in which at least one person was tested.}
+\item{started, finished, sessions}{When the run started and finished, and
+how many times it was started or continued.}
+}
 }
 \description{
 This function sets up and runs a particle MCMC that uses Dust, Odin and MCState.

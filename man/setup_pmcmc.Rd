@@ -74,7 +74,9 @@ If state_check = FALSE, no values are printed}
 
 \item{check_flexibility}{Toggle saving values of flexibility period}
 
-\item{seed}{Allows user to specify a seed (default = 1L)}
+\item{seed}{Seed for all random numbers, including the starting parameter
+values (default = 1L). The same seed and settings give the same
+result. Give each separate run of the same data a different seed.}
 
 \item{start_pf_time}{Number of days before first observation that particle filter will start (default = 30 * 12)}
 
@@ -136,6 +138,8 @@ updated.}
 \item{deterministic_model}{The model run before the observed period, or
 \code{NULL} if none is used.}
 \item{n_threads}{The number of threads available to the filter.}
+\item{time_origin}{The date of day 0 in the model's times.}
+\item{months_tested}{Months in which at least one person was tested.}
 }
 }
 \description{
@@ -145,9 +149,10 @@ configuration, or to evaluate the likelihood at chosen parameter values,
 before committing to a long run.
 }
 \details{
-The filter uses \code{seed} for its own random numbers. \code{mcstate} also uses R's
-random numbers when it resamples particles, so call \code{\link[=set.seed]{set.seed()}} immediately
-before running the filter if you need to repeat a result exactly.
+\code{seed} sets the filter's random numbers and the starting parameter values, and
+leaves R's own random numbers as they were. \code{mcstate} also uses R's random
+numbers when it resamples particles, so call \code{\link[=set.seed]{set.seed()}} immediately before
+running the filter if you need to repeat a result exactly.
 }
 \examples{
 \dontrun{
