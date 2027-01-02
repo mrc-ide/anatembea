@@ -30,7 +30,9 @@ setup_pmcmc(
   ode_atol = 1e-06,
   ode_rtol = 1e-06,
   ode_max_steps = 1e+07,
-  ode_step_size_min = 1e-15
+  ode_step_size_min = 1e-15,
+  likelihood = c("binomial", "betabinomial"),
+  overdispersion = NULL
 )
 }
 \arguments{
@@ -102,6 +104,16 @@ before stopping with "step too small". The default, 1e-15, is lower
 than the \code{dust} default of 1e-8, which can stop a valid run when a
 step ends just before a scheduled update. Use 1e-8 to reproduce how
 version 1.1.0 handled these cases.}
+
+\item{likelihood}{How observed positive tests are compared with the model.
+\code{"binomial"} (the default) assumes independent tests.
+\code{"betabinomial"} allows extra month-to-month variation and needs
+\code{overdispersion}.}
+
+\item{overdispersion}{Correlation between test results in the same month and
+group, between 0 and 1. Required for, and only used with,
+\code{likelihood = "betabinomial"}. It multiplies the binomial variance by
+\code{1 + (tested - 1) * overdispersion}, and is fixed, not estimated.}
 }
 \value{
 A list of class \code{anatembea_setup} with elements:

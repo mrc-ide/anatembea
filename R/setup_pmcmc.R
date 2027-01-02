@@ -112,8 +112,30 @@ make_pmcmc_index <- function(comparison, output_level) {
   }
 }
 
-pmcmc_compare_function <- function(comparison) {
-  if (comparison == "u5") {
+check_overdispersion <- function(likelihood, overdispersion) {
+  if (likelihood == "binomial") {
+    if (!is.null(overdispersion)) {
+      stop("`overdispersion` is only used with `likelihood = \"betabinomial\"`")
+    }
+    return(invisible(NULL))
+  }
+  if (is.null(overdispersion)) {
+    stop("Set `overdispersion` when using `likelihood = \"betabinomial\"`. ",
+         "There is no default, because a suitable value depends on the data")
+  }
+  check_overdispersion_value(overdispersion)
+}
+
+check_overdispersion_value <- function(overdispersion) {
+  if (!is.numeric(overdispersion) || length(overdispersion) != 1 ||
+      !is.finite(overdispersion) || overdispersion <= 0 || overdispersion >= 1) {
+    stop("`overdispersion` must be a single number between 0 and 1")
+  }
+  invisible(NULL)
+}
+
+pmcmc_compare_function <- function(comparison, overdispersion = NULL) {
+  compare <- if (comparison == "u5") {
     compare_u5
   } else if (comparison == "pg") {
     compare_pg
@@ -127,6 +149,12 @@ pmcmc_compare_function <- function(comparison) {
     compare_flex
   } else {
     stop("Unknown comparison: ", comparison)
+  }
+  if (is.null(overdispersion)) {
+    return(compare)
+  }
+  function(state, observed, pars = NULL) {
+    compare(state, observed, pars, overdispersion = overdispersion)
   }
 }
 
@@ -194,8 +222,12 @@ setup_pmcmc <- function(data_raw = NULL,
                         ode_atol = 1e-6,
                         ode_rtol = 1e-6,
                         ode_max_steps = 1e7,
-                        ode_step_size_min = 1e-15){
+                        ode_step_size_min = 1e-15,
+                        likelihood = c("binomial", "betabinomial"),
+                        overdispersion = NULL){
   output_level <- match.arg(output_level)
+  likelihood <- match.arg(likelihood)
+  check_overdispersion(likelihood, overdispersion)
   if (!is.numeric(ode_step_size_min) || length(ode_step_size_min) != 1 ||
       !is.finite(ode_step_size_min) || ode_step_size_min <= 0) {
     stop("`ode_step_size_min` must be a single positive number")
@@ -294,7 +326,7 @@ setup_pmcmc <- function(data_raw = NULL,
 
   n_threads <- dust::dust_openmp_threads(n_threads, action = "fix")
   index <- make_pmcmc_index(comparison, output_level)
-  compare_funct <- pmcmc_compare_function(comparison)
+  compare_funct <- pmcmc_compare_function(comparison, overdispersion)
 
   ### Set particle filter
   pf <- mcstate::particle_filter$new(data, model, n_particles, compare_funct,

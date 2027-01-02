@@ -251,7 +251,8 @@ production_arguments <- list(
   ode_atol = 1e-6,
   ode_rtol = 1e-6,
   ode_max_steps = 1e7,
-  ode_step_size_min = 1e-15
+  ode_step_size_min = 1e-15,
+  likelihood = "binomial"
 )
 
 run_with_record <- function(data, arguments, input_path = NULL) {
