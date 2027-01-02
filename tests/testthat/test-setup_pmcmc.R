@@ -107,16 +107,20 @@ test_that("log likelihood is unchanged when there is no random variation", {
   # With volatility at zero every particle follows the same path, so these values
   # do not depend on random numbers. A change here means that the scientific
   # results have changed: update the values only if that was intended.
-  setup <- small_setup()
-  pars <- setup$parameters$model(c(volatility = 0))
-  set.seed(1)
-  expect_equal(setup$filter$run(pars), -356.904114934655, tolerance = 1e-6)
+  expected <- list(corrected = c(-356.9040872597, -117.7822464293),
+                   original = c(-356.904114934655, -118.0461088062))
+  for (model in names(expected)) {
+    setup <- small_setup(mosquito_model = model)
+    pars <- setup$parameters$model(c(volatility = 0))
+    set.seed(1)
+    expect_equal(setup$filter$run(pars), expected[[model]][1], tolerance = 1e-6)
 
-  # At equilibrium the result barely depends on mosquito timing. Halving
-  # emergence makes transmission fall, which tests the mosquito model too.
-  pars$betaa_eq <- pars$betaa_eq / 2
-  set.seed(1)
-  expect_equal(setup$filter$run(pars), -118.0461088062, tolerance = 1e-6)
+    # At equilibrium the result barely depends on mosquito timing. Halving
+    # emergence makes transmission fall, which tests the mosquito model too.
+    pars$betaa_eq <- pars$betaa_eq / 2
+    set.seed(1)
+    expect_equal(setup$filter$run(pars), expected[[model]][2], tolerance = 1e-6)
+  }
 })
 
 test_that("fitting the initial EIR adds a second parameter", {
@@ -151,4 +155,5 @@ test_that("run_pmcmc gives the same result as running its setup directly", {
   expect_equal(result$probs, as.data.frame(direct$probabilities))
   expect_equal(result$history, direct$trajectories$state)
   expect_equal(result$ode_control$step_size_min, 1e-15, tolerance = 1e-12)
+  expect_equal(result$mosquito_model, "corrected")
 })

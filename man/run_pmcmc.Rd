@@ -38,7 +38,8 @@ run_pmcmc(
   ode_max_steps = 1e+07,
   ode_step_size_min = 1e-15,
   likelihood = c("binomial", "betabinomial"),
-  overdispersion = NULL
+  overdispersion = NULL,
+  mosquito_model = c("corrected", "original")
 )
 }
 \arguments{
@@ -137,6 +138,13 @@ version 1.1.0 handled these cases.}
 group, between 0 and 1. Required for, and only used with,
 \code{likelihood = "betabinomial"}. It multiplies the binomial variance by
 \code{1 + (tested - 1) * overdispersion}, and is fixed, not estimated.}
+
+\item{mosquito_model}{How mosquitoes die during incubation. \code{"corrected"}, the
+default, lets them die throughout it. \code{"original"} removes a fixed
+proportion at the end, which gives lower survival and can make the
+number of incubating mosquitoes slightly negative if emergence almost
+stops. Use \code{"original"} to reproduce results from version 1.1.0 and
+earlier.}
 }
 \description{
 This function sets up and runs a particle MCMC that uses Dust, Odin and MCState.

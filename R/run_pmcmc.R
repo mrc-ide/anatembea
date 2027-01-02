@@ -74,6 +74,12 @@ pmcmc_trajectories <- function(pmcmc_run) {
 #'          group, between 0 and 1. Required for, and only used with,
 #'          `likelihood = "betabinomial"`. It multiplies the binomial variance by
 #'          `1 + (tested - 1) * overdispersion`, and is fixed, not estimated.
+#' @param mosquito_model How mosquitoes die during incubation. `"corrected"`, the
+#'          default, lets them die throughout it. `"original"` removes a fixed
+#'          proportion at the end, which gives lower survival and can make the
+#'          number of incubating mosquitoes slightly negative if emergence almost
+#'          stops. Use `"original"` to reproduce results from version 1.1.0 and
+#'          earlier.
 #' @export
 run_pmcmc <- function(data_raw=NULL,
                       data_raw_pg=NULL,
@@ -112,9 +118,11 @@ run_pmcmc <- function(data_raw=NULL,
                       ode_max_steps = 1e7,
                       ode_step_size_min = 1e-15,
                       likelihood = c("binomial", "betabinomial"),
-                      overdispersion = NULL){
+                      overdispersion = NULL,
+                      mosquito_model = c("corrected", "original")){
   output_level <- match.arg(output_level)
   likelihood <- match.arg(likelihood)
+  mosquito_model <- match.arg(mosquito_model)
   setup <- setup_pmcmc(data_raw = data_raw,
                        data_raw_pg = data_raw_pg,
                        data_raw_mg = data_raw_mg,
@@ -142,7 +150,8 @@ run_pmcmc <- function(data_raw=NULL,
                        ode_max_steps = ode_max_steps,
                        ode_step_size_min = ode_step_size_min,
                        likelihood = likelihood,
-                       overdispersion = overdispersion)
+                       overdispersion = overdispersion,
+                       mosquito_model = mosquito_model)
   n_threads <- setup$n_threads
 
   set.seed(seed) #To reproduce pMCMC results
@@ -194,7 +203,8 @@ run_pmcmc <- function(data_raw=NULL,
                                        max_steps = ode_max_steps,
                                        step_size_min = ode_step_size_min),
                     likelihood = likelihood,
-                    overdispersion = overdispersion)
+                    overdispersion = overdispersion,
+                    mosquito_model = mosquito_model)
 
   return(to_return)
 }

@@ -197,7 +197,7 @@ data_process <- function(data_raw = NULL, start_pf_time = NULL, check_flexibilit
 transform_init <- function(final_state = NULL){
   f <- final_state
   last <- length(f$FOI_init[,1,1])
-  list(FOI_eq = f$FOI_init[last,,],
+  init <- list(FOI_eq = f$FOI_init[last,,],
        init_EIR = f$EIR_init[last,1,1],
        init_S = f$S_init[last,,],
        init_T = f$T_init[last,,],
@@ -281,6 +281,11 @@ transform_init <- function(final_state = NULL){
 
 
   )
+  # Only the corrected mosquito model has separate incubation stages.
+  if (!is.null(f$Ev_stages_init)) {
+    init$init_Ev_stages <- f$Ev_stages_init[last,]
+  }
+  init
 }
 
 #------------------------------------------------

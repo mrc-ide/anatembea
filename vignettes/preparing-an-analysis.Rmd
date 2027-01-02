@@ -148,6 +148,7 @@ long it runs. At minimum, record:
 - `initial`, `target_prev`, and the initial-condition window;
 - `check_flexibility` and `start_pf_time`;
 - `likelihood` and, for a beta-binomial, `overdispersion` and its source;
+- `mosquito_model`, especially when comparing with results from version 1.1.0;
 - treatment and seasonality assumptions, including geographic inputs;
 - fitted parameter names and their order; and
 - any departure from package defaults.
