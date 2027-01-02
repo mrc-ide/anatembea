@@ -56,7 +56,10 @@ to specify historical malaria transmission levels before
 data collection began.}
 
 \item{target_prev}{Return an initial EIR value (from the equilibrium solution),
-given a target prevalence in under 5yos or 2 to 10 year olds}
+given a target prevalence in under 5yos or 2 to 10 year olds
+If \code{NULL}, first-year prevalence in the data is used. For
+'pgmg' and 'pgsg', first-year prevalence in primigravidae is
+converted to prevalence in under 5yos.}
 
 \item{target_prev_group}{Age group used for target prevalence ('u5' or '2to10')}
 

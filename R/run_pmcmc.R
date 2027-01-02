@@ -20,6 +20,9 @@ pmcmc_trajectories <- function(pmcmc_run) {
 #'                  data collection began.
 #' @param target_prev Return an initial EIR value (from the equilibrium solution),
 #'                    given a target prevalence in under 5yos or 2 to 10 year olds
+#'                    If `NULL`, first-year prevalence in the data is used. For
+#'                    'pgmg' and 'pgsg', first-year prevalence in primigravidae is
+#'                    converted to prevalence in under 5yos.
 #' @param target_prev_group Age group used for target prevalence ('u5' or '2to10')
 #' @param proposal_matrix Proposal matrix for MCMC parameters
 #' @param max_param Ceiling for proposed stochastic parameter (either EIR or betaa) values (default = 125)

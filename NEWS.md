@@ -22,6 +22,10 @@
   did not change its results.
 - Added tests for the likelihoods, equilibrium, particle filter and complete
   pMCMC runs.
+- Fixed `comparison = "pgmg"` and `"pgsg"`, which failed with "invalid function
+  value in 'optimize'" unless `target_prev` was supplied. The starting level now
+  comes from first-year prevalence in primigravidae, converted to prevalence in
+  children under 5. Other comparisons are unchanged.
 - Added `ode_step_size_min` to `run_pmcmc()` and `setup_pmcmc()`. Its default,
   1e-15, replaces the `dust` default of 1e-8, which could stop a valid run with
   "step too small" when a solver step ended just before a scheduled update. Runs

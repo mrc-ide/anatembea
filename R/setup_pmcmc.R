@@ -158,6 +158,18 @@ pmcmc_compare_function <- function(comparison, overdispersion = NULL) {
   }
 }
 
+# Prevalence in children under 5 implied by prevalence in primigravidae, using
+# the same relationship as the observation model.
+child_prev_from_pg <- function(prev_pg) {
+  if (!is.finite(prev_pg) || prev_pg <= 0 || prev_pg >= 1) {
+    stop("The first 12 months of primigravidae data must include at least one ",
+         "positive and one negative test")
+  }
+  log_OR <- model_param_list_create(comparison = "pg",
+                                    avg_prev = prev_pg)$log_OR_pg_v_c
+  get_prev_from_log_odds(log(get_odds_from_prev(prev_pg)) - log_OR)
+}
+
 #' Set up the particle filter and parameters for a pMCMC
 #'
 #' Prepares the data, initial state, compiled model, particle filter and pMCMC
@@ -266,7 +278,14 @@ setup_pmcmc <- function(data_raw = NULL,
     avg_prev <- sum(data_raw[1:12,'positive'],na.rm=TRUE)/sum(data_raw[1:12,'tested'],na.rm=TRUE)
   }
   if(initial=='informed'&is.null(target_prev)){
-    target_prev <- avg_prev
+    if(comparison=='pgmg' | comparison=='pgsg'){
+      ## The target is a single prevalence in children under 5, so convert it from
+      ## primigravidae, the group model_param_list_create() also uses.
+      target_prev <- child_prev_from_pg(avg_prev[1])
+      target_prev_group <- 'u5'
+    } else {
+      target_prev <- avg_prev
+    }
   }
   Sys.setenv("MC_CORES"=n_threads)
   data_proc <- data_process(data_raw=data_raw,start_pf_time=start_pf_time,check_flexibility = check_flexibility)
