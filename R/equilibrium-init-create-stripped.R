@@ -442,7 +442,7 @@ equilibrium_init_create_stripped <- function(age_vector, het_brackets,
       # betaa <- mpl$mu0 * mv0
       deriv_Sv <- -ince - mpl$mu0*Sv_eq*mv0 + betaa
       # deriv(Sv) <- -ince - mu*Sv + betaa
-      surv <- exp(-mpl$mu0*mpl$delayMos)
+      surv <- mpl$Surv0
       incv <- ince * surv
 
       deriv_Ev <- ince - incv - mpl$mu0*Ev_eq*mv0

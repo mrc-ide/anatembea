@@ -34,6 +34,27 @@ test_that("the corrected equilibrium balances every incubation stage", {
   expect_equal(s$betaa_eq, infected + p$mu0 * s$init_Sv * s$mv0)
 })
 
+test_that("the printed equilibrium check balances for both mosquito models", {
+  for (model in c("corrected", "original")) {
+    params <- model_param_list_create(
+      comparison = "u5", mosquito_model = model, seasonality_on = TRUE,
+      init_age = c(0, 1, 2, 5, 10, 20, 40, 60, 80), prop_treated = 0.4,
+      het_brackets = 5
+    )
+    printed <- utils::capture.output(suppressMessages(
+      equilibrium_init_create_stripped(
+        age_vector = params$init_age, het_brackets = 5, ft = 0.4, init_EIR = 20,
+        model_param_list = params, state_check = 1
+      )
+    ))
+    for (state in c("Ev", "Iv")) {
+      line <- grep(paste0("^", state, " derivative"), printed, value = TRUE)
+      expect_length(line, 1)
+      expect_equal(as.numeric(sub(".*=", "", line)), 0, tolerance = 1e-10)
+    }
+  }
+})
+
 test_that("correcting survival leaves people and infectious mosquitoes the same", {
   corrected <- equilibrium("corrected")
   original <- equilibrium("original")
