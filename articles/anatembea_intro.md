@@ -212,7 +212,7 @@ result <- anatembea::run_pmcmc(data_raw=tanga_data_slim,
 #>       |          ^
 #> gcc -I"/opt/R/4.6.2/lib/R/include" -DNDEBUG   -I/usr/local/include    -fpic  -g -O2  -UNDEBUG -Wall -pedantic -g -O0 -fdiagnostics-color=always -c registration.c -o registration.o
 #> gcc -shared -L/opt/R/4.6.2/lib/R/lib -L/usr/local/lib -o odin.model.stripped.seasonal.correctedbdf3739d.so odin.o registration.o -L/opt/R/4.6.2/lib/R/lib -lR
-#> installing to /tmp/RtmphiMomb/devtools_install_1c6d3f8c9e6f/00LOCK-file1c6ddbca28a/00new/odin.model.stripped.seasonal.correctedbdf3739d/libs
+#> installing to /tmp/RtmpsWoCw0/devtools_install_1aa275b023f7/00LOCK-file1aa261a6e8d5/00new/odin.model.stripped.seasonal.correctedbdf3739d/libs
 #> ** checking absolute paths in shared objects and dynamic libraries
 #> * DONE (odin.model.stripped.seasonal.correctedbdf3739d)
 #> Unused equation: age_flex_length
@@ -220,8 +220,8 @@ result <- anatembea::run_pmcmc(data_raw=tanga_data_slim,
 #> Optimizing initial EIR based on target prevalence.
 #> Initial EIR set to 29.3.
 #> Running chain 1 / 1
-#> Finished 10 steps in 31 secs
-#> pMCMC completed in 33.4 seconds
+#> Finished 10 steps in 42 secs
+#> pMCMC completed in 45.4 seconds
 ```
 
 ## Visualising output

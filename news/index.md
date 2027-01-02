@@ -1,8 +1,11 @@
 # Changelog
 
-## anatembea (development version)
+## anatembea 2.0.0
 
 ### Changes that affect results
+
+The same call can give different results from version 1.1.0. The README
+explains how to repeat an analysis made with version 1.1.0.
 
 - [`run_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/run_pmcmc.md)
   and
@@ -14,18 +17,20 @@
   starting EIR is unchanged. This also applies to seasonal starts and to
   starts with a changing EIR. Use `mosquito_model = "original"` to
   reproduce earlier results.
-- `seed` now also sets the starting parameter values, so the same seed
-  and settings always give the same result. Before, the starting values
-  depended on R’s random numbers when
+- `seed` now also sets the starting parameter values, so the same seed,
+  settings and package versions give the same result. Version 1.1.0 drew
+  the starting values before using `seed`, so they depended on the state
+  of R’s random numbers when
   [`run_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/run_pmcmc.md)
-  was called. To reproduce those earlier starts in version 1.1.0, call
-  [`set.seed()`](https://rdrr.io/r/base/Random.html) with the same seed
-  first.
+  was called. An earlier run can only be repeated exactly if that state
+  is known, for example because
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) was called just
+  before it.
 - With `n_chains` above 1, each chain now starts from its own random
   draw. Before, all chains started from the same point, which can hide
   poor convergence.
 
-### Other changes
+### New features and fixes
 
 - Added
   [`setup_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/setup_pmcmc.md),

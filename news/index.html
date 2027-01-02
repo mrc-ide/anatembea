@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">anatembea</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,17 +42,18 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="anatembea-development-version">anatembea (development version)<a class="anchor" aria-label="anchor" href="#anatembea-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="2.0.0" id="anatembea-200">anatembea 2.0.0<a class="anchor" aria-label="anchor" href="#anatembea-200"></a></h2>
 <div class="section level3">
-<h3 id="changes-that-affect-results-development-version">Changes that affect results<a class="anchor" aria-label="anchor" href="#changes-that-affect-results-development-version"></a></h3>
+<h3 id="changes-that-affect-results-2-0-0">Changes that affect results<a class="anchor" aria-label="anchor" href="#changes-that-affect-results-2-0-0"></a></h3>
+<p>The same call can give different results from version 1.1.0. The README explains how to repeat an analysis made with version 1.1.0.</p>
 <ul><li>
 <code><a href="../reference/run_pmcmc.html">run_pmcmc()</a></code> and <code><a href="../reference/setup_pmcmc.html">setup_pmcmc()</a></code> now use a corrected mosquito model by default. Mosquitoes can die throughout incubation, instead of a fixed proportion being removed at the end. With default parameters, survival through incubation rises from 26.7% to 28.9%, and starting mosquito density falls so that the starting EIR is unchanged. This also applies to seasonal starts and to starts with a changing EIR. Use <code>mosquito_model = "original"</code> to reproduce earlier results.</li>
 <li>
-<code>seed</code> now also sets the starting parameter values, so the same seed and settings always give the same result. Before, the starting values depended on R’s random numbers when <code><a href="../reference/run_pmcmc.html">run_pmcmc()</a></code> was called. To reproduce those earlier starts in version 1.1.0, call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> with the same seed first.</li>
+<code>seed</code> now also sets the starting parameter values, so the same seed, settings and package versions give the same result. Version 1.1.0 drew the starting values before using <code>seed</code>, so they depended on the state of R’s random numbers when <code><a href="../reference/run_pmcmc.html">run_pmcmc()</a></code> was called. An earlier run can only be repeated exactly if that state is known, for example because <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> was called just before it.</li>
 <li>With <code>n_chains</code> above 1, each chain now starts from its own random draw. Before, all chains started from the same point, which can hide poor convergence.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="other-changes-development-version">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-development-version"></a></h3>
+<h3 id="new-features-and-fixes-2-0-0">New features and fixes<a class="anchor" aria-label="anchor" href="#new-features-and-fixes-2-0-0"></a></h3>
 <ul><li>Added <code><a href="../reference/setup_pmcmc.html">setup_pmcmc()</a></code>, which prepares the data, model, particle filter and parameters without running a pMCMC. <code><a href="../reference/run_pmcmc.html">run_pmcmc()</a></code> now uses it internally, which did not change its results.</li>
 <li>Added tests for the likelihoods, equilibrium, particle filter and complete pMCMC runs.</li>
 <li>Fixed <code>comparison = "pgmg"</code> and <code>"pgsg"</code>, which failed with “invalid function value in ‘optimize’” unless <code>target_prev</code> was supplied. The starting level now comes from first-year prevalence in primigravidae, converted to prevalence in children under 5. Other comparisons are unchanged.</li>
