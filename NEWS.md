@@ -1,8 +1,19 @@
 # anatembea (development version)
 
+## Change that affects results
+
+- `run_pmcmc()` and `setup_pmcmc()` now use a corrected mosquito model by default.
+  Mosquitoes can die throughout incubation, instead of a fixed proportion being
+  removed at the end. With default parameters, survival through incubation rises
+  from 26.7% to 28.9%, and starting mosquito density falls so that the starting
+  EIR is unchanged. This also applies to seasonal starts and to starts with a
+  changing EIR. Use `mosquito_model = "original"` to reproduce earlier results.
+
+## Other changes
+
 - Added `setup_pmcmc()`, which prepares the data, model, particle filter and
-  parameters without running a pMCMC. `run_pmcmc()` now uses it internally; its
-  arguments and results are unchanged.
+  parameters without running a pMCMC. `run_pmcmc()` now uses it internally, which
+  did not change its results.
 - Added tests for the likelihoods, equilibrium, particle filter and complete
   pMCMC runs.
 - Added `ode_step_size_min` to `run_pmcmc()` and `setup_pmcmc()`. Its default,

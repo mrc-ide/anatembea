@@ -72,6 +72,10 @@
 #' @param country Country for seasonality profile
 #' @param admin_unit Admin for seasonality profile
 #' @param target_prev Prevalence used to estimate initial EIR
+#' @param mosquito_model `"original"` removes a fixed proportion of mosquitoes at
+#'   the end of incubation; `"corrected"` lets them die during it. Must match the
+#'   model file being run. Default = `"original"`
+#' @param lag_rates Number of stages used for delays in the stochastic model. Default = 10
 #' @param ... Any other parameters needed for non-standard model. If they share the same name
 #' as any of the defined parameters \code{model_param_list_create} will stop. You can either write
 #' any extra parameters you like individually, e.g. model_param_list_create(extra1 = 1, extra2 = 2)
@@ -159,9 +163,12 @@ model_param_list_create <- function(
   comparison = NULL,
   avg_prev = 0.5,
   target_prev = NULL,
+  mosquito_model = c("original", "corrected"),
+  lag_rates = 10,
   ...
 
 ){
+  mosquito_model <- match.arg(mosquito_model)
   # set up param list
   mp_list <- list()
 
@@ -246,7 +253,14 @@ model_param_list_create <- function(
   mp_list$bites_Indoors <- bites_Indoors
   mp_list$fv0 <- 1 / (tau1 + tau2)
   mp_list$av0 <- Q0 * mp_list$fv0 # daily feeeding rate on humans
-  mp_list$Surv0 <- exp(-mu0 * delayMos) # probability of surviving incubation period
+  # probability of surviving incubation period
+  mp_list$mosquito_model <- mosquito_model
+  mp_list$lag_rates <- lag_rates
+  mp_list$Surv0 <- if (mosquito_model == "corrected") {
+    (1 + mu0 * delayMos/lag_rates)^(-lag_rates) # dying during each of the stages
+  } else {
+    exp(-mu0 * delayMos)
+  }
   mp_list$p10 <- exp(-mu0 * tau1)  # probability of surviving one feeding cycle
   mp_list$p2 <- exp(-mu0 * tau2)  # probability of surviving one resting cycle
 

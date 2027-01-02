@@ -224,9 +224,12 @@ setup_pmcmc <- function(data_raw = NULL,
                         ode_max_steps = 1e7,
                         ode_step_size_min = 1e-15,
                         likelihood = c("binomial", "betabinomial"),
-                        overdispersion = NULL){
+                        overdispersion = NULL,
+                        mosquito_model = c("corrected", "original")){
   output_level <- match.arg(output_level)
   likelihood <- match.arg(likelihood)
+  mosquito_model <- match.arg(mosquito_model)
+  model_suffix <- if (mosquito_model == "corrected") "_corrected.R" else ".R"
   check_overdispersion(likelihood, overdispersion)
   if (!is.numeric(ode_step_size_min) || length(ode_step_size_min) != 1 ||
       !is.finite(ode_step_size_min) || ode_step_size_min <= 0) {
@@ -271,6 +274,7 @@ setup_pmcmc <- function(data_raw = NULL,
                                     target_prev_group = target_prev_group,
                                     state_check = state_check,
                                     lag_rates = lag_rates,
+                                    mosquito_model = mosquito_model,
                                     country = country,
                                     admin_unit = admin_unit,
                                     start_stoch = data_proc$start_stoch,
@@ -284,20 +288,20 @@ setup_pmcmc <- function(data_raw = NULL,
   ## If a deterministic seasonal model is needed prior to the stochastic model, this loads the deterministic odin model
   det_model <- NULL
   if(seasonality_on & !is.data.frame(init_EIR)){
-    odin_det <- system.file("odin", "odin_model_stripped_seasonal.R", package = "anatembea")
+    odin_det <- system.file("odin", paste0("odin_model_stripped_seasonal", model_suffix), package = "anatembea")
     det_model <- suppressMessages(odin::odin(odin_det))
   } else if(!(seasonality_on) & is.data.frame(init_EIR)){
-    odin_det <- system.file("odin", "odin_model_stripped_matched.R", package = "anatembea")
+    odin_det <- system.file("odin", paste0("odin_model_stripped_matched", model_suffix), package = "anatembea")
     det_model <- suppressMessages(odin::odin(odin_det))
   } else if(seasonality_on & is.data.frame(init_EIR)){
     message('Seasonality not supported with multiple EIR values. Reverting to piece-wise constant EIR.')
-    odin_det <- system.file("odin", "odin_model_stripped_matched.R", package = "anatembea")
+    odin_det <- system.file("odin", paste0("odin_model_stripped_matched", model_suffix), package = "anatembea")
     det_model <- suppressMessages(odin::odin(odin_det))
   }
 
   ## Load stochastic model in odin.dust
   ##Switch between EIR and mosquito emergence models
-  stoch_file <- 'odinmodelmatchedstoch_mozemerg.R'
+  stoch_file <- paste0('odinmodelmatchedstoch_mozemerg', model_suffix)
   odin_stoch <- system.file("odin", stoch_file, package = "anatembea")
 
   model <- odin.dust::odin_dust(odin_stoch,verbose = FALSE)
