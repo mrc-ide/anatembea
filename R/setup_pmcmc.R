@@ -161,9 +161,10 @@ pmcmc_compare_function <- function(comparison, overdispersion = NULL) {
 #' configuration, or to evaluate the likelihood at chosen parameter values,
 #' before committing to a long run.
 #'
-#' The filter uses `seed` for its own random numbers. `mcstate` also uses R's
-#' random numbers when it resamples particles, so call [set.seed()] immediately
-#' before running the filter if you need to repeat a result exactly.
+#' `seed` sets the filter's random numbers and the starting parameter values, and
+#' leaves R's own random numbers as they were. `mcstate` also uses R's random
+#' numbers when it resamples particles, so call [set.seed()] immediately before
+#' running the filter if you need to repeat a result exactly.
 #'
 #' @inheritParams run_pmcmc
 #'
@@ -179,6 +180,8 @@ pmcmc_compare_function <- function(comparison, overdispersion = NULL) {
 #'   \item{deterministic_model}{The model run before the observed period, or
 #'     `NULL` if none is used.}
 #'   \item{n_threads}{The number of threads available to the filter.}
+#'   \item{time_origin}{The date of day 0 in the model's times.}
+#'   \item{months_tested}{Months in which at least one person was tested.}
 #' }
 #' @seealso [run_pmcmc()]
 #' @examples
@@ -227,6 +230,17 @@ setup_pmcmc <- function(data_raw = NULL,
   mosquito_model <- match.arg(mosquito_model)
   model_suffix <- if (mosquito_model == "corrected") "_corrected.R" else ".R"
   check_overdispersion(likelihood, overdispersion)
+
+  # Everything random in the setup depends only on `seed`.
+  old_seed <- get0(".Random.seed", envir = globalenv(), inherits = FALSE)
+  on.exit(if (is.null(old_seed)) {
+    rm(".Random.seed", envir = globalenv())
+  } else {
+    assign(".Random.seed", old_seed, envir = globalenv())
+  })
+  set.seed(seed)
+  start <- draw_starting_values(1, initial)
+
   if (!is.numeric(ode_step_size_min) || length(ode_step_size_min) != 1 ||
       !is.finite(ode_step_size_min) || ode_step_size_min <= 0) {
     stop("`ode_step_size_min` must be a single positive number")
@@ -296,15 +310,13 @@ setup_pmcmc <- function(data_raw = NULL,
   }
 
   ## Load stochastic model in odin.dust
-  ##Switch between EIR and mosquito emergence models
-  stoch_file <- paste0('odinmodelmatchedstoch_mozemerg', model_suffix)
-  odin_stoch <- system.file("odin", stoch_file, package = "anatembea")
+  odin_stoch <- stochastic_model_path(mosquito_model)
 
   model <- odin.dust::odin_dust(odin_stoch,verbose = FALSE)
 
   if(!model$public_methods$has_openmp()) warning('openmp must be enabled to run particle filter in parallel')
 
-  volatility <- mcstate::pmcmc_parameter("volatility", rgamma(1,shape = 3.4, rate = 3.1), min = 0,
+  volatility <- mcstate::pmcmc_parameter("volatility", start[["volatility", 1]], min = 0,
                                          prior = function(p) dgamma(p, shape = 3.4, rate = 3.1, log = TRUE))
   if(initial == 'informed'){
     ## Set initial state based on a user-given equilibrium EIR or target prevalence or first year average prevalence
@@ -314,8 +326,8 @@ setup_pmcmc <- function(data_raw = NULL,
                                                proposal_matrix,
                                                transform = user_informed(init_state)) ## Calls transformation function based on pmcmc parameters
    }else if(initial == 'fitted'){
-    log_init_EIR <- mcstate::pmcmc_parameter("log_init_EIR", rnorm(1, mean = log(10), sd = 1),
-                                              min = log(1e-3), max = log(500),
+    log_init_EIR <- mcstate::pmcmc_parameter("log_init_EIR", start[["log_init_EIR", 1]],
+                                              min = log_init_EIR_range[1], max = log_init_EIR_range[2],
                                              prior = function(p) dnorm(p, mean = log(10), sd = 1, log = TRUE)) 
     pars = list(log_init_EIR = log_init_EIR, volatility = volatility) ## Put pmcmc parameters into a list
     mcmc_pars <- mcstate::pmcmc_parameters$new(pars,
@@ -342,6 +354,8 @@ setup_pmcmc <- function(data_raw = NULL,
                  stochastic_schedule = stochastic_schedule,
                  model_parameters = mpl_pf,
                  deterministic_model = det_model,
-                 n_threads = n_threads),
+                 n_threads = n_threads,
+                 time_origin = data_proc$time_origin,
+                 months_tested = months_with_tests(data_raw)),
             class = "anatembea_setup")
 }
