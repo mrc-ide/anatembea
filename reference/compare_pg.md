@@ -8,7 +8,7 @@ based on coefficients from a separate regression analysis.
 ## Usage
 
 ``` r
-compare_pg(state, observed, pars = NULL)
+compare_pg(state, observed, pars = NULL, overdispersion = NULL)
 ```
 
 ## Arguments
@@ -24,3 +24,8 @@ compare_pg(state, observed, pars = NULL)
 - pars:
 
   Parameters, optional.
+
+- overdispersion:
+
+  Correlation between test results in the same month and group, for a
+  beta-binomial likelihood. `NULL` gives a binomial one.

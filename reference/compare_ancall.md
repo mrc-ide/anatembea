@@ -8,7 +8,7 @@ on coefficients from a separate regression analysis (TZ data only).
 ## Usage
 
 ``` r
-compare_ancall(state, observed, pars = NULL)
+compare_ancall(state, observed, pars = NULL, overdispersion = NULL)
 ```
 
 ## Arguments
@@ -24,3 +24,8 @@ compare_ancall(state, observed, pars = NULL)
 - pars:
 
   Parameters, optional.
+
+- overdispersion:
+
+  Correlation between test results in the same month and group, for a
+  beta-binomial likelihood. `NULL` gives a binomial one.

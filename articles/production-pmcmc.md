@@ -193,6 +193,40 @@ Keep output settings consistent across chains that will be summarized
 together. If only selected chains generate trajectories, document the
 selection rule before inspecting their results.
 
+### Save progress during long runs
+
+Set `progress_dir` to a new folder for each chain. If the job stops,
+make the same call again and it continues from the last save. The
+samples are identical to those from an uninterrupted run.
+
+``` r
+
+production_run_1 <- anatembea::run_pmcmc(
+  data_raw = analysis_data,
+  comparison = "u5",
+  initial = "fitted",
+  check_flexibility = TRUE,
+  proposal_matrix = production_covariance,
+  n_particles = production$particles[1],
+  n_steps = production$steps[1],
+  seed = production$seed[1],
+  output_level = "standard",
+  save_state = FALSE,
+  progress_dir = "progress/chain-1",
+  save_every = 100
+)
+```
+
+- To make a finished chain longer, increase `n_steps` and make the call
+  again.
+- To retrieve the samples from a chain that stopped with an error, set
+  `n_steps` to the number of steps saved. Repeating the same call would
+  reach the same error.
+- Changing any other setting, the data or the model stops with a
+  message, so that different analyses can’t be mixed.
+- The folder contains a copy of the data, so store it as carefully as
+  the data.
+
 ## 5. Parallel execution without losing the gates
 
 Independent datasets, proposal trials, and chains can run concurrently.
@@ -233,6 +267,24 @@ recorded analysis specification and justify them with diagnostics.
 Save raw outputs and a metadata record for every run, including failed
 runs.
 
+Every completed result has a `run_info` element with its settings, seed,
+starting values, package versions, and checksums of the data and model
+file. The data themselves are not included.
+
+``` r
+
+production_run_1$run_info$versions
+production_run_1$run_info$data
+
+# Repeat a run from its own record
+repeated <- do.call(
+  anatembea::run_pmcmc,
+  c(list(data_raw = analysis_data), production_run_1$run_info$settings)
+)
+```
+
+The example below also keeps warnings, failures and scheduler details.
+
 ``` r
 
 production_arguments <- list(
@@ -254,7 +306,9 @@ production_arguments <- list(
   ode_atol = 1e-6,
   ode_rtol = 1e-6,
   ode_max_steps = 1e7,
-  ode_step_size_min = 1e-15
+  ode_step_size_min = 1e-15,
+  likelihood = "binomial",
+  mosquito_model = "corrected"
 )
 
 run_with_record <- function(data, arguments, input_path = NULL) {

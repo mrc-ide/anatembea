@@ -119,6 +119,8 @@ within <code>equilibrium_init_create</code></p>
 <span>  comparison <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  avg_prev <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  target_prev <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  mosquito_model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"original"</span>, <span class="st">"corrected"</span><span class="op">)</span>,</span>
+<span>  lag_rates <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -393,6 +395,16 @@ within <code>equilibrium_init_create</code></p>
 
 <dt id="arg-target-prev">target_prev<a class="anchor" aria-label="anchor" href="#arg-target-prev"></a></dt>
 <dd><p>Prevalence used to estimate initial EIR</p></dd>
+
+
+<dt id="arg-mosquito-model">mosquito_model<a class="anchor" aria-label="anchor" href="#arg-mosquito-model"></a></dt>
+<dd><p><code>"original"</code> removes a fixed proportion of mosquitoes at
+the end of incubation; <code>"corrected"</code> lets them die during it. Must match the
+model file being run. Default = <code>"original"</code></p></dd>
+
+
+<dt id="arg-lag-rates">lag_rates<a class="anchor" aria-label="anchor" href="#arg-lag-rates"></a></dt>
+<dd><p>Number of stages used for delays in the stochastic model. Default = 10</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

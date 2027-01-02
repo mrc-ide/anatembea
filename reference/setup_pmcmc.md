@@ -36,7 +36,10 @@ setup_pmcmc(
   ode_atol = 1e-06,
   ode_rtol = 1e-06,
   ode_max_steps = 1e+07,
-  ode_step_size_min = 1e-15
+  ode_step_size_min = 1e-15,
+  likelihood = c("binomial", "betabinomial"),
+  overdispersion = NULL,
+  mosquito_model = c("corrected", "original")
 )
 ```
 
@@ -119,7 +122,9 @@ setup_pmcmc(
 
 - seed:
 
-  Allows user to specify a seed (default = 1L)
+  Seed for all random numbers, including the starting parameter values
+  (default = 1L). The same seed and settings give the same result. Give
+  each separate run of the same data a different seed.
 
 - start_pf_time:
 
@@ -177,6 +182,27 @@ setup_pmcmc(
   before a scheduled update. Use 1e-8 to reproduce how version 1.1.0
   handled these cases.
 
+- likelihood:
+
+  How observed positive tests are compared with the model. `"binomial"`
+  (the default) assumes independent tests. `"betabinomial"` allows extra
+  month-to-month variation and needs `overdispersion`.
+
+- overdispersion:
+
+  Correlation between test results in the same month and group, between
+  0 and 1. Required for, and only used with,
+  `likelihood = "betabinomial"`. It multiplies the binomial variance by
+  `1 + (tested - 1) * overdispersion`, and is fixed, not estimated.
+
+- mosquito_model:
+
+  How mosquitoes die during incubation. `"corrected"`, the default, lets
+  them die throughout it. `"original"` removes a fixed proportion at the
+  end, which gives lower survival and can make the number of incubating
+  mosquitoes slightly negative if emergence almost stops. Use
+  `"original"` to reproduce results from version 1.1.0 and earlier.
+
 ## Value
 
 A list of class `anatembea_setup` with elements:
@@ -214,10 +240,19 @@ A list of class `anatembea_setup` with elements:
 
   The number of threads available to the filter.
 
+- time_origin:
+
+  The date of day 0 in the model's times.
+
+- months_tested:
+
+  Months in which at least one person was tested.
+
 ## Details
 
-The filter uses `seed` for its own random numbers. `mcstate` also uses
-R's random numbers when it resamples particles, so call
+`seed` sets the filter's random numbers and the starting parameter
+values, and leaves R's own random numbers as they were. `mcstate` also
+uses R's random numbers when it resamples particles, so call
 [`set.seed()`](https://rdrr.io/r/base/Random.html) immediately before
 running the filter if you need to repeat a result exactly.
 

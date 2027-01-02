@@ -74,6 +74,8 @@ model_param_list_create(
   comparison = NULL,
   avg_prev = 0.5,
   target_prev = NULL,
+  mosquito_model = c("original", "corrected"),
+  lag_rates = 10,
   ...
 )
 ```
@@ -353,6 +355,16 @@ model_param_list_create(
 - target_prev:
 
   Prevalence used to estimate initial EIR
+
+- mosquito_model:
+
+  `"original"` removes a fixed proportion of mosquitoes at the end of
+  incubation; `"corrected"` lets them die during it. Must match the
+  model file being run. Default = `"original"`
+
+- lag_rates:
+
+  Number of stages used for delays in the stochastic model. Default = 10
 
 - ...:
 

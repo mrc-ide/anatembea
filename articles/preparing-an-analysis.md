@@ -152,6 +152,10 @@ how long it runs. At minimum, record:
 - `comparison` and the population represented by each input series;
 - `initial`, `target_prev`, and the initial-condition window;
 - `check_flexibility` and `start_pf_time`;
+- `likelihood` and, for a beta-binomial, `overdispersion` and its
+  source;
+- `mosquito_model`, especially when comparing with results from version
+  1.1.0;
 - treatment and seasonality assumptions, including geographic inputs;
 - fitted parameter names and their order; and
 - any departure from package defaults.
@@ -210,6 +214,35 @@ is a scientifically defensible input. Only `volatility` is then sampled.
 Because these modes have different parameter spaces, they cannot share a
 proposal covariance.
 
+### Choose a likelihood
+
+The default, `likelihood = "binomial"`, treats every test as independent
+given the modelled prevalence. Routine data often vary more than this
+from month to month, for example because reporting or attendance
+changes. With many tests per month, a binomial likelihood can then make
+the results look too certain.
+
+`likelihood = "betabinomial"` allows for this extra variation. You must
+set `overdispersion`, the correlation between test results in the same
+month. It multiplies the binomial variance by
+`1 + (tested - 1) * overdispersion`, so its effect depends on the number
+of tests:
+
+``` r
+
+tested <- c(50, 500, 5000)
+data.frame(tested, variance_multiplier = 1 + (tested - 1) * 0.001)
+#>   tested variance_multiplier
+#> 1     50               1.049
+#> 2    500               1.499
+#> 3   5000               5.999
+```
+
+`overdispersion` is fixed during the pMCMC, not estimated. The value
+above is only an illustration. Record how you chose yours, and repeat
+the analysis with other plausible values to see how much the conclusions
+depend on it.
+
 ## Record software, inputs, and seeds
 
 Package behavior can change between releases. Save versions and source
@@ -234,7 +267,7 @@ provenance <- list(
 
 provenance
 #> $recorded_at
-#> [1] "2027-01-02 11:42:17"
+#> [1] "2027-01-02 11:44:51"
 #> 
 #> $R
 #> [1] "R version 4.6.2 (2026-10-29)"
@@ -244,7 +277,7 @@ provenance
 #> "1.1.0.9000"     "0.9.22"     "0.15.3"     "0.3.13"     "1.5.12" 
 #> 
 #> $git_commit
-#> [1] "89fb1d3a0b59c74fa308d31e43257b2326b1347b"
+#> [1] "4b0b2c96100db49a6229789f1979c647bd95e056"
 #> 
 #> $seeds
 #>   smoke   pilot scale_1 

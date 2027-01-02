@@ -40,7 +40,12 @@ run_pmcmc(
   ode_atol = 1e-06,
   ode_rtol = 1e-06,
   ode_max_steps = 1e+07,
-  ode_step_size_min = 1e-15
+  ode_step_size_min = 1e-15,
+  likelihood = c("binomial", "betabinomial"),
+  overdispersion = NULL,
+  mosquito_model = c("corrected", "original"),
+  progress_dir = NULL,
+  save_every = 100
 )
 ```
 
@@ -101,7 +106,8 @@ run_pmcmc(
 
 - n_chains:
 
-  Number of chains (default = 1)
+  Number of chains (default = 1). Each chain starts from its own random
+  draw from the priors.
 
 - n_workers:
 
@@ -139,7 +145,9 @@ run_pmcmc(
 
 - seed:
 
-  Allows user to specify a seed (default = 1L)
+  Seed for all random numbers, including the starting parameter values
+  (default = 1L). The same seed and settings give the same result. Give
+  each separate run of the same data a different seed.
 
 - start_pf_time:
 
@@ -209,3 +217,76 @@ run_pmcmc(
   default of 1e-8, which can stop a valid run when a step ends just
   before a scheduled update. Use 1e-8 to reproduce how version 1.1.0
   handled these cases.
+
+- likelihood:
+
+  How observed positive tests are compared with the model. `"binomial"`
+  (the default) assumes independent tests. `"betabinomial"` allows extra
+  month-to-month variation and needs `overdispersion`.
+
+- overdispersion:
+
+  Correlation between test results in the same month and group, between
+  0 and 1. Required for, and only used with,
+  `likelihood = "betabinomial"`. It multiplies the binomial variance by
+  `1 + (tested - 1) * overdispersion`, and is fixed, not estimated.
+
+- mosquito_model:
+
+  How mosquitoes die during incubation. `"corrected"`, the default, lets
+  them die throughout it. `"original"` removes a fixed proportion at the
+  end, which gives lower survival and can make the number of incubating
+  mosquitoes slightly negative if emergence almost stops. Use
+  `"original"` to reproduce results from version 1.1.0 and earlier.
+
+- progress_dir:
+
+  Folder in which to save progress, so that an interrupted run can
+  continue. The default, `NULL`, saves nothing. Use a new folder for
+  each run. To continue a run, make the same call again: the result is
+  identical to an uninterrupted run. With one chain, a larger `n_steps`
+  continues a finished run for longer. The folder includes a copy of the
+  data.
+
+- save_every:
+
+  Number of steps between saves when `progress_dir` is set (default =
+  100).
+
+## Value
+
+A list with the samples (`pars`, `probs` and both together in `mcmc`),
+the chain each sample came from (`chain`), fitted trajectories
+(`history`, with dimensions value, sample and time, and `times`, in
+days), the main settings, and `run_info`, which records how to repeat
+the run:
+
+- settings:
+
+  Every argument except the data, `progress_dir` and `save_every`.
+
+- data:
+
+  A checksum and totals for each data set, not the data itself.
+
+- start:
+
+  Starting parameter values, with one column per chain.
+
+- versions, platform, model_md5:
+
+  Package versions, the operating system and a checksum of the model
+  file.
+
+- time_origin:
+
+  The date of day 0 in `times`.
+
+- months_tested:
+
+  Months in which at least one person was tested.
+
+- started, finished, sessions:
+
+  When the run started and finished, and how many times it was started
+  or continued.

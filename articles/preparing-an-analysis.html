@@ -217,6 +217,12 @@ series;</li>
 initial-condition window;</li>
 <li>
 <code>check_flexibility</code> and <code>start_pf_time</code>;</li>
+<li>
+<code>likelihood</code> and, for a beta-binomial,
+<code>overdispersion</code> and its source;</li>
+<li>
+<code>mosquito_model</code>, especially when comparing with results
+from version 1.1.0;</li>
 <li>treatment and seasonality assumptions, including geographic
 inputs;</li>
 <li>fitted parameter names and their order; and</li>
@@ -273,13 +279,38 @@ target prevalence is a scientifically defensible input. Only
 <code>volatility</code> is then sampled. Because these modes have
 different parameter spaces, they cannot share a proposal covariance.</p>
 </div>
+<div class="section level3">
+<h3 id="choose-a-likelihood">Choose a likelihood<a class="anchor" aria-label="anchor" href="#choose-a-likelihood"></a>
+</h3>
+<p>The default, <code>likelihood = "binomial"</code>, treats every test
+as independent given the modelled prevalence. Routine data often vary
+more than this from month to month, for example because reporting or
+attendance changes. With many tests per month, a binomial likelihood can
+then make the results look too certain.</p>
+<p><code>likelihood = "betabinomial"</code> allows for this extra
+variation. You must set <code>overdispersion</code>, the correlation
+between test results in the same month. It multiplies the binomial
+variance by <code>1 + (tested - 1) * overdispersion</code>, so its
+effect depends on the number of tests:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tested</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">500</span>, <span class="fl">5000</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">tested</span>, variance_multiplier <span class="op">=</span> <span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="va">tested</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fl">0.001</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   tested variance_multiplier</span></span>
+<span><span class="co">#&gt; 1     50               1.049</span></span>
+<span><span class="co">#&gt; 2    500               1.499</span></span>
+<span><span class="co">#&gt; 3   5000               5.999</span></span></code></pre></div>
+<p><code>overdispersion</code> is fixed during the pMCMC, not estimated.
+The value above is only an illustration. Record how you chose yours, and
+repeat the analysis with other plausible values to see how much the
+conclusions depend on it.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="record-software-inputs-and-seeds">Record software, inputs, and seeds<a class="anchor" aria-label="anchor" href="#record-software-inputs-and-seeds"></a>
 </h2>
 <p>Package behavior can change between releases. Save versions and
 source revisions alongside every submitted run.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">provenance</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  recorded_at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.time.html" class="external-link">Sys.time</a></span><span class="op">(</span><span class="op">)</span>, tz <span class="op">=</span> <span class="st">"UTC"</span><span class="op">)</span>,</span>
 <span>  R <span class="op">=</span> <span class="va">R.version.string</span>,</span>
@@ -297,7 +328,7 @@ source revisions alongside every submitted run.</p>
 <span></span>
 <span><span class="va">provenance</span></span>
 <span><span class="co">#&gt; $recorded_at</span></span>
-<span><span class="co">#&gt; [1] "2027-01-02 11:42:17"</span></span>
+<span><span class="co">#&gt; [1] "2027-01-02 11:44:51"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $R</span></span>
 <span><span class="co">#&gt; [1] "R version 4.6.2 (2026-10-29)"</span></span>
@@ -307,7 +338,7 @@ source revisions alongside every submitted run.</p>
 <span><span class="co">#&gt; "1.1.0.9000"     "0.9.22"     "0.15.3"     "0.3.13"     "1.5.12" </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $git_commit</span></span>
-<span><span class="co">#&gt; [1] "89fb1d3a0b59c74fa308d31e43257b2326b1347b"</span></span>
+<span><span class="co">#&gt; [1] "4b0b2c96100db49a6229789f1979c647bd95e056"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $seeds</span></span>
 <span><span class="co">#&gt;   smoke   pilot scale_1 </span></span>

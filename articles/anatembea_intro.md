@@ -200,28 +200,28 @@ result <- anatembea::run_pmcmc(data_raw=tanga_data_slim,
                                n_particles=100,
                                n_steps = 10)
 #> ── R CMD INSTALL ───────────────────────────────────────────────────────────────
-#> * installing *source* package ‘odin.model.stripped.seasonal12e978e6’ ...
-#> ** this is package ‘odin.model.stripped.seasonal12e978e6’ version ‘0.0.1’
+#> * installing *source* package ‘odin.model.stripped.seasonal.correctedbdf3739d’ ...
+#> ** this is package ‘odin.model.stripped.seasonal.correctedbdf3739d’ version ‘0.0.1’
 #> ** using staged installation
 #> ** libs
 #> using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
 #> gcc -I"/opt/R/4.6.2/lib/R/include" -DNDEBUG   -I/usr/local/include    -fpic  -g -O2  -UNDEBUG -Wall -pedantic -g -O0 -fdiagnostics-color=always -c odin.c -o odin.o
-#> odin.c: In function ‘odin_model_stripped_seasonal_initial_conditions’:
-#> odin.c:2309:10: warning: unused variable ‘t’ [-Wunused-variable]
-#>  2309 |   double t = scalar_real(t_ptr, "t");
+#> odin.c: In function ‘odin_model_stripped_seasonal_corrected_initial_conditions’:
+#> odin.c:2320:10: warning: unused variable ‘t’ [-Wunused-variable]
+#>  2320 |   double t = scalar_real(t_ptr, "t");
 #>       |          ^
 #> gcc -I"/opt/R/4.6.2/lib/R/include" -DNDEBUG   -I/usr/local/include    -fpic  -g -O2  -UNDEBUG -Wall -pedantic -g -O0 -fdiagnostics-color=always -c registration.c -o registration.o
-#> gcc -shared -L/opt/R/4.6.2/lib/R/lib -L/usr/local/lib -o odin.model.stripped.seasonal12e978e6.so odin.o registration.o -L/opt/R/4.6.2/lib/R/lib -lR
-#> installing to /tmp/RtmpAAfk67/devtools_install_1b8f3a4f15bd/00LOCK-file1b8f8558fe9/00new/odin.model.stripped.seasonal12e978e6/libs
+#> gcc -shared -L/opt/R/4.6.2/lib/R/lib -L/usr/local/lib -o odin.model.stripped.seasonal.correctedbdf3739d.so odin.o registration.o -L/opt/R/4.6.2/lib/R/lib -lR
+#> installing to /tmp/Rtmpf2Fj4K/devtools_install_1a1a21c18f1f/00LOCK-file1a1a43b99295/00new/odin.model.stripped.seasonal.correctedbdf3739d/libs
 #> ** checking absolute paths in shared objects and dynamic libraries
-#> * DONE (odin.model.stripped.seasonal12e978e6)
+#> * DONE (odin.model.stripped.seasonal.correctedbdf3739d)
 #> Unused equation: age_flex_length
-#>  age_flex_length <- user(integer=TRUE) # (line 485)
+#>  age_flex_length <- user(integer=TRUE) # (line 488)
 #> Optimizing initial EIR based on target prevalence.
 #> Initial EIR set to 29.3.
 #> Running chain 1 / 1
-#> Finished 10 steps in 39 secs
-#> pMCMC completed in 43.0 seconds
+#> Finished 10 steps in 32 secs
+#> pMCMC completed in 34.8 seconds
 ```
 
 ## Visualising output

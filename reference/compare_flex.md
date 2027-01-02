@@ -7,7 +7,7 @@ a general population of a user-specified age group
 ## Usage
 
 ``` r
-compare_flex(state, observed, pars = NULL)
+compare_flex(state, observed, pars = NULL, overdispersion = NULL)
 ```
 
 ## Arguments
@@ -23,3 +23,8 @@ compare_flex(state, observed, pars = NULL)
 - pars:
 
   Parameters, optional.
+
+- overdispersion:
+
+  Correlation between test results in the same month and group, for a
+  beta-binomial likelihood. `NULL` gives a binomial one.

@@ -253,28 +253,28 @@ available options, see package <a href="https://mrc-ide.github.io/anatembea/refe
 <span>                               n_particles<span class="op">=</span><span class="fl">100</span>,</span>
 <span>                               n_steps <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="color: #00BBBB;">R CMD INSTALL</span> <span style="color: #00BBBB;">───────────────────────────────────────────────────────────────</span></span></span>
-<span><span class="co">#&gt; * installing *source* package ‘odin.model.stripped.seasonal12e978e6’ ...</span></span>
-<span><span class="co">#&gt; ** this is package ‘odin.model.stripped.seasonal12e978e6’ version ‘0.0.1’</span></span>
+<span><span class="co">#&gt; * installing *source* package ‘odin.model.stripped.seasonal.correctedbdf3739d’ ...</span></span>
+<span><span class="co">#&gt; ** this is package ‘odin.model.stripped.seasonal.correctedbdf3739d’ version ‘0.0.1’</span></span>
 <span><span class="co">#&gt; ** using staged installation</span></span>
 <span><span class="co">#&gt; ** libs</span></span>
 <span><span class="co">#&gt; using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’</span></span>
 <span><span class="co">#&gt; gcc -I"/opt/R/4.6.2/lib/R/include" -DNDEBUG   -I/usr/local/include    -fpic  -g -O2  -UNDEBUG -Wall -pedantic -g -O0 -fdiagnostics-color=always -c odin.c -o odin.o</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">odin.c:</span> In function ‘<span style="font-weight: bold;">odin_model_stripped_seasonal_initial_conditions</span>’:</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">odin.c:2309:10:</span> <span style="color: #BB00BB; font-weight: bold;">warning: </span>unused variable ‘<span style="font-weight: bold;">t</span>’ [<span style="color: #BB00BB; font-weight: bold;">-Wunused-variable</span>]</span></span>
-<span><span class="co">#&gt;  2309 |   double <span style="color: #BB00BB; font-weight: bold;">t</span> = scalar_real(t_ptr, "t");</span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">odin.c:</span> In function ‘<span style="font-weight: bold;">odin_model_stripped_seasonal_corrected_initial_conditions</span>’:</span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">odin.c:2320:10:</span> <span style="color: #BB00BB; font-weight: bold;">warning: </span>unused variable ‘<span style="font-weight: bold;">t</span>’ [<span style="color: #BB00BB; font-weight: bold;">-Wunused-variable</span>]</span></span>
+<span><span class="co">#&gt;  2320 |   double <span style="color: #BB00BB; font-weight: bold;">t</span> = scalar_real(t_ptr, "t");</span></span>
 <span><span class="co">#&gt;       |          <span style="color: #BB00BB; font-weight: bold;">^</span></span></span>
 <span><span class="co">#&gt; gcc -I"/opt/R/4.6.2/lib/R/include" -DNDEBUG   -I/usr/local/include    -fpic  -g -O2  -UNDEBUG -Wall -pedantic -g -O0 -fdiagnostics-color=always -c registration.c -o registration.o</span></span>
-<span><span class="co">#&gt; gcc -shared -L/opt/R/4.6.2/lib/R/lib -L/usr/local/lib -o odin.model.stripped.seasonal12e978e6.so odin.o registration.o -L/opt/R/4.6.2/lib/R/lib -lR</span></span>
-<span><span class="co">#&gt; installing to /tmp/RtmpAAfk67/devtools_install_1b8f3a4f15bd/00LOCK-file1b8f8558fe9/00new/odin.model.stripped.seasonal12e978e6/libs</span></span>
+<span><span class="co">#&gt; gcc -shared -L/opt/R/4.6.2/lib/R/lib -L/usr/local/lib -o odin.model.stripped.seasonal.correctedbdf3739d.so odin.o registration.o -L/opt/R/4.6.2/lib/R/lib -lR</span></span>
+<span><span class="co">#&gt; installing to /tmp/Rtmpf2Fj4K/devtools_install_1a1a21c18f1f/00LOCK-file1a1a43b99295/00new/odin.model.stripped.seasonal.correctedbdf3739d/libs</span></span>
 <span><span class="co">#&gt; ** checking absolute paths in shared objects and dynamic libraries</span></span>
-<span><span class="co">#&gt; * DONE (odin.model.stripped.seasonal12e978e6)</span></span>
+<span><span class="co">#&gt; * DONE (odin.model.stripped.seasonal.correctedbdf3739d)</span></span>
 <span><span class="co">#&gt; Unused equation: age_flex_length</span></span>
-<span><span class="co">#&gt;  age_flex_length &lt;- user(integer=TRUE) # (line 485)</span></span>
+<span><span class="co">#&gt;  age_flex_length &lt;- user(integer=TRUE) # (line 488)</span></span>
 <span><span class="co">#&gt; Optimizing initial EIR based on target prevalence.</span></span>
 <span><span class="co">#&gt; Initial EIR set to 29.3.</span></span>
 <span><span class="co">#&gt; Running chain 1 / 1</span></span>
-<span><span class="co">#&gt; Finished 10 steps in 39 secs</span></span>
-<span><span class="co">#&gt; pMCMC completed in 43.0 seconds</span></span></code></pre></div>
+<span><span class="co">#&gt; Finished 10 steps in 32 secs</span></span>
+<span><span class="co">#&gt; pMCMC completed in 34.8 seconds</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="visualising-output">Visualising output<a class="anchor" aria-label="anchor" href="#visualising-output"></a>

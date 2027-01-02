@@ -2,12 +2,37 @@
 
 ## anatembea (development version)
 
+### Changes that affect results
+
+- [`run_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/run_pmcmc.md)
+  and
+  [`setup_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/setup_pmcmc.md)
+  now use a corrected mosquito model by default. Mosquitoes can die
+  throughout incubation, instead of a fixed proportion being removed at
+  the end. With default parameters, survival through incubation rises
+  from 26.7% to 28.9%, and starting mosquito density falls so that the
+  starting EIR is unchanged. This also applies to seasonal starts and to
+  starts with a changing EIR. Use `mosquito_model = "original"` to
+  reproduce earlier results.
+- `seed` now also sets the starting parameter values, so the same seed
+  and settings always give the same result. Before, the starting values
+  depended on R’s random numbers when
+  [`run_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/run_pmcmc.md)
+  was called. To reproduce those earlier starts in version 1.1.0, call
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) with the same seed
+  first.
+- With `n_chains` above 1, each chain now starts from its own random
+  draw. Before, all chains started from the same point, which can hide
+  poor convergence.
+
+### Other changes
+
 - Added
   [`setup_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/setup_pmcmc.md),
   which prepares the data, model, particle filter and parameters without
   running a pMCMC.
   [`run_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/run_pmcmc.md)
-  now uses it internally; its arguments and results are unchanged.
+  now uses it internally, which did not change its results.
 - Added tests for the likelihoods, equilibrium, particle filter and
   complete pMCMC runs.
 - Added `ode_step_size_min` to
@@ -19,6 +44,24 @@
   before a scheduled update. Runs that never reached the old limit give
   the same results; runs that stopped with this error can now continue.
   The value used is returned in `ode_control$step_size_min`.
+- Added a beta-binomial likelihood to
+  [`run_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/run_pmcmc.md)
+  and
+  [`setup_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/setup_pmcmc.md),
+  for data that vary more between months than a binomial allows. Use
+  `likelihood = "betabinomial"` and set `overdispersion`, which has no
+  default. The binomial likelihood remains the default and gives the
+  same results.
+- Added `progress_dir` and `save_every` to
+  [`run_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/run_pmcmc.md).
+  They save progress so that an interrupted run can continue by making
+  the same call again. The result is identical to an uninterrupted run.
+  A finished chain can also be made longer.
+- Results from
+  [`run_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/run_pmcmc.md)
+  now include `chain`, the chain each sample came from, and `run_info`,
+  which records every setting, the seed, starting values, package
+  versions, and checksums of the data and model file.
 
 ## anatembea 1.1.0
 

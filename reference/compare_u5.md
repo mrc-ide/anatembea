@@ -7,7 +7,7 @@ observed prevalence to prevalence under 5 year olds in the model.
 ## Usage
 
 ``` r
-compare_u5(state, observed, pars = NULL)
+compare_u5(state, observed, pars = NULL, overdispersion = NULL)
 ```
 
 ## Arguments
@@ -23,3 +23,8 @@ compare_u5(state, observed, pars = NULL)
 - pars:
 
   Parameters, optional.
+
+- overdispersion:
+
+  Correlation between test results in the same month and group, for a
+  beta-binomial likelihood. `NULL` gives a binomial one.

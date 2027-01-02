@@ -57,7 +57,7 @@ women based on coefficients from a separate regression analysis.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">compare_pgmg</span><span class="op">(</span><span class="va">state</span>, <span class="va">observed</span>, pars <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">compare_pgmg</span><span class="op">(</span><span class="va">state</span>, <span class="va">observed</span>, pars <span class="op">=</span> <span class="cn">NULL</span>, overdispersion <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -74,6 +74,11 @@ women based on coefficients from a separate regression analysis.</p>
 
 <dt id="arg-pars">pars<a class="anchor" aria-label="anchor" href="#arg-pars"></a></dt>
 <dd><p>Parameters, optional.</p></dd>
+
+
+<dt id="arg-overdispersion">overdispersion<a class="anchor" aria-label="anchor" href="#arg-overdispersion"></a></dt>
+<dd><p>Correlation between test results in the same month
+and group, for a beta-binomial likelihood. <code>NULL</code> gives a binomial one.</p></dd>
 
 </dl></div>
 

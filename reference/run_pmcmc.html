@@ -83,7 +83,12 @@ Use <code><a href="setup_pmcmc.html">setup_pmcmc()</a></code> to build and check
 <span>  ode_atol <span class="op">=</span> <span class="fl">1e-06</span>,</span>
 <span>  ode_rtol <span class="op">=</span> <span class="fl">1e-06</span>,</span>
 <span>  ode_max_steps <span class="op">=</span> <span class="fl">1e+07</span>,</span>
-<span>  ode_step_size_min <span class="op">=</span> <span class="fl">1e-15</span></span>
+<span>  ode_step_size_min <span class="op">=</span> <span class="fl">1e-15</span>,</span>
+<span>  likelihood <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"binomial"</span>, <span class="st">"betabinomial"</span><span class="op">)</span>,</span>
+<span>  overdispersion <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  mosquito_model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"corrected"</span>, <span class="st">"original"</span><span class="op">)</span>,</span>
+<span>  progress_dir <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  save_every <span class="op">=</span> <span class="fl">100</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -143,7 +148,8 @@ given a target prevalence in under 5yos or 2 to 10 year olds</p></dd>
 
 
 <dt id="arg-n-chains">n_chains<a class="anchor" aria-label="anchor" href="#arg-n-chains"></a></dt>
-<dd><p>Number of chains (default = 1)</p></dd>
+<dd><p>Number of chains (default = 1). Each chain starts from its own
+random draw from the priors.</p></dd>
 
 
 <dt id="arg-n-workers">n_workers<a class="anchor" aria-label="anchor" href="#arg-n-workers"></a></dt>
@@ -177,7 +183,9 @@ If state_check = FALSE, no values are printed</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
-<dd><p>Allows user to specify a seed (default = 1L)</p></dd>
+<dd><p>Seed for all random numbers, including the starting parameter
+values (default = 1L). The same seed and settings give the same
+result. Give each separate run of the same data a different seed.</p></dd>
 
 
 <dt id="arg-start-pf-time">start_pf_time<a class="anchor" aria-label="anchor" href="#arg-start-pf-time"></a></dt>
@@ -239,6 +247,73 @@ before stopping with "step too small". The default, 1e-15, is lower
 than the <code>dust</code> default of 1e-8, which can stop a valid run when a
 step ends just before a scheduled update. Use 1e-8 to reproduce how
 version 1.1.0 handled these cases.</p></dd>
+
+
+<dt id="arg-likelihood">likelihood<a class="anchor" aria-label="anchor" href="#arg-likelihood"></a></dt>
+<dd><p>How observed positive tests are compared with the model.
+<code>"binomial"</code> (the default) assumes independent tests.
+<code>"betabinomial"</code> allows extra month-to-month variation and needs
+<code>overdispersion</code>.</p></dd>
+
+
+<dt id="arg-overdispersion">overdispersion<a class="anchor" aria-label="anchor" href="#arg-overdispersion"></a></dt>
+<dd><p>Correlation between test results in the same month and
+group, between 0 and 1. Required for, and only used with,
+<code>likelihood = "betabinomial"</code>. It multiplies the binomial variance by
+<code>1 + (tested - 1) * overdispersion</code>, and is fixed, not estimated.</p></dd>
+
+
+<dt id="arg-mosquito-model">mosquito_model<a class="anchor" aria-label="anchor" href="#arg-mosquito-model"></a></dt>
+<dd><p>How mosquitoes die during incubation. <code>"corrected"</code>, the
+default, lets them die throughout it. <code>"original"</code> removes a fixed
+proportion at the end, which gives lower survival and can make the
+number of incubating mosquitoes slightly negative if emergence almost
+stops. Use <code>"original"</code> to reproduce results from version 1.1.0 and
+earlier.</p></dd>
+
+
+<dt id="arg-progress-dir">progress_dir<a class="anchor" aria-label="anchor" href="#arg-progress-dir"></a></dt>
+<dd><p>Folder in which to save progress, so that an interrupted
+run can continue. The default, <code>NULL</code>, saves nothing. Use a new folder
+for each run. To continue a run, make the same call again: the result
+is identical to an uninterrupted run. With one chain, a larger
+<code>n_steps</code> continues a finished run for longer.
+The folder includes a copy of the data.</p></dd>
+
+
+<dt id="arg-save-every">save_every<a class="anchor" aria-label="anchor" href="#arg-save-every"></a></dt>
+<dd><p>Number of steps between saves when <code>progress_dir</code> is set
+(default = 100).</p></dd>
+
+</dl></div>
+    <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p>A list with the samples (<code>pars</code>, <code>probs</code> and both together in <code>mcmc</code>),
+the chain each sample came from (<code>chain</code>), fitted trajectories (<code>history</code>,
+with dimensions value, sample and time, and <code>times</code>, in days), the main
+settings, and <code>run_info</code>, which records how to repeat the run:</p><dl><dt>settings</dt>
+<dd><p>Every argument except the data, <code>progress_dir</code> and <code>save_every</code>.</p></dd>
+
+<dt>data</dt>
+<dd><p>A checksum and totals for each data set, not the data itself.</p></dd>
+
+<dt>start</dt>
+<dd><p>Starting parameter values, with one column per chain.</p></dd>
+
+<dt>versions, platform, model_md5</dt>
+<dd><p>Package versions, the operating system
+and a checksum of the model file.</p></dd>
+
+<dt>time_origin</dt>
+<dd><p>The date of day 0 in <code>times</code>.</p></dd>
+
+<dt>months_tested</dt>
+<dd><p>Months in which at least one person was tested.</p></dd>
+
+<dt>started, finished, sessions</dt>
+<dd><p>When the run started and finished, and
+how many times it was started or continued.</p></dd>
+
 
 </dl></div>
 

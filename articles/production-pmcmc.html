@@ -253,6 +253,39 @@ summaries might use:</p>
 <p>Keep output settings consistent across chains that will be summarized
 together. If only selected chains generate trajectories, document the
 selection rule before inspecting their results.</p>
+<div class="section level3">
+<h3 id="save-progress-during-long-runs">Save progress during long runs<a class="anchor" aria-label="anchor" href="#save-progress-during-long-runs"></a>
+</h3>
+<p>Set <code>progress_dir</code> to a new folder for each chain. If the
+job stops, make the same call again and it continues from the last save.
+The samples are identical to those from an uninterrupted run.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">production_run_1</span> <span class="op">&lt;-</span> <span class="fu">anatembea</span><span class="fu">::</span><span class="fu"><a href="../reference/run_pmcmc.html">run_pmcmc</a></span><span class="op">(</span></span>
+<span>  data_raw <span class="op">=</span> <span class="va">analysis_data</span>,</span>
+<span>  comparison <span class="op">=</span> <span class="st">"u5"</span>,</span>
+<span>  initial <span class="op">=</span> <span class="st">"fitted"</span>,</span>
+<span>  check_flexibility <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  proposal_matrix <span class="op">=</span> <span class="va">production_covariance</span>,</span>
+<span>  n_particles <span class="op">=</span> <span class="va">production</span><span class="op">$</span><span class="va">particles</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>  n_steps <span class="op">=</span> <span class="va">production</span><span class="op">$</span><span class="va">steps</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>  seed <span class="op">=</span> <span class="va">production</span><span class="op">$</span><span class="va">seed</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>  output_level <span class="op">=</span> <span class="st">"standard"</span>,</span>
+<span>  save_state <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  progress_dir <span class="op">=</span> <span class="st">"progress/chain-1"</span>,</span>
+<span>  save_every <span class="op">=</span> <span class="fl">100</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<ul>
+<li>To make a finished chain longer, increase <code>n_steps</code> and
+make the call again.</li>
+<li>To retrieve the samples from a chain that stopped with an error, set
+<code>n_steps</code> to the number of steps saved. Repeating the same
+call would reach the same error.</li>
+<li>Changing any other setting, the data or the model stops with a
+message, so that different analyses can’t be mixed.</li>
+<li>The folder contains a copy of the data, so store it as carefully as
+the data.</li>
+</ul>
+</div>
 </div>
 <div class="section level2">
 <h2 id="parallel-execution-without-losing-the-gates">5. Parallel execution without losing the gates<a class="anchor" aria-label="anchor" href="#parallel-execution-without-losing-the-gates"></a>
@@ -346,7 +379,21 @@ specification and justify them with diagnostics.</p>
 </h2>
 <p>Save raw outputs and a metadata record for every run, including
 failed runs.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<p>Every completed result has a <code>run_info</code> element with its
+settings, seed, starting values, package versions, and checksums of the
+data and model file. The data themselves are not included.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">production_run_1</span><span class="op">$</span><span class="va">run_info</span><span class="op">$</span><span class="va">versions</span></span>
+<span><span class="va">production_run_1</span><span class="op">$</span><span class="va">run_info</span><span class="op">$</span><span class="va">data</span></span>
+<span></span>
+<span><span class="co"># Repeat a run from its own record</span></span>
+<span><span class="va">repeated</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span></span>
+<span>  <span class="fu">anatembea</span><span class="fu">::</span><span class="va"><a href="../reference/run_pmcmc.html">run_pmcmc</a></span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>data_raw <span class="op">=</span> <span class="va">analysis_data</span><span class="op">)</span>, <span class="va">production_run_1</span><span class="op">$</span><span class="va">run_info</span><span class="op">$</span><span class="va">settings</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The example below also keeps warnings, failures and scheduler
+details.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">production_arguments</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  comparison <span class="op">=</span> <span class="st">"u5"</span>,</span>
 <span>  initial <span class="op">=</span> <span class="st">"fitted"</span>,</span>
@@ -366,7 +413,9 @@ failed runs.</p>
 <span>  ode_atol <span class="op">=</span> <span class="fl">1e-6</span>,</span>
 <span>  ode_rtol <span class="op">=</span> <span class="fl">1e-6</span>,</span>
 <span>  ode_max_steps <span class="op">=</span> <span class="fl">1e7</span>,</span>
-<span>  ode_step_size_min <span class="op">=</span> <span class="fl">1e-15</span></span>
+<span>  ode_step_size_min <span class="op">=</span> <span class="fl">1e-15</span>,</span>
+<span>  likelihood <span class="op">=</span> <span class="st">"binomial"</span>,</span>
+<span>  mosquito_model <span class="op">=</span> <span class="st">"corrected"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">run_with_record</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">arguments</span>, <span class="va">input_path</span> <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">{</span></span>

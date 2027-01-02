@@ -43,10 +43,24 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="anatembea-development-version">anatembea (development version)<a class="anchor" aria-label="anchor" href="#anatembea-development-version"></a></h2>
-<ul><li>Added <code><a href="../reference/setup_pmcmc.html">setup_pmcmc()</a></code>, which prepares the data, model, particle filter and parameters without running a pMCMC. <code><a href="../reference/run_pmcmc.html">run_pmcmc()</a></code> now uses it internally; its arguments and results are unchanged.</li>
+<div class="section level3">
+<h3 id="changes-that-affect-results-development-version">Changes that affect results<a class="anchor" aria-label="anchor" href="#changes-that-affect-results-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/run_pmcmc.html">run_pmcmc()</a></code> and <code><a href="../reference/setup_pmcmc.html">setup_pmcmc()</a></code> now use a corrected mosquito model by default. Mosquitoes can die throughout incubation, instead of a fixed proportion being removed at the end. With default parameters, survival through incubation rises from 26.7% to 28.9%, and starting mosquito density falls so that the starting EIR is unchanged. This also applies to seasonal starts and to starts with a changing EIR. Use <code>mosquito_model = "original"</code> to reproduce earlier results.</li>
+<li>
+<code>seed</code> now also sets the starting parameter values, so the same seed and settings always give the same result. Before, the starting values depended on R’s random numbers when <code><a href="../reference/run_pmcmc.html">run_pmcmc()</a></code> was called. To reproduce those earlier starts in version 1.1.0, call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> with the same seed first.</li>
+<li>With <code>n_chains</code> above 1, each chain now starts from its own random draw. Before, all chains started from the same point, which can hide poor convergence.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="other-changes-development-version">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-development-version"></a></h3>
+<ul><li>Added <code><a href="../reference/setup_pmcmc.html">setup_pmcmc()</a></code>, which prepares the data, model, particle filter and parameters without running a pMCMC. <code><a href="../reference/run_pmcmc.html">run_pmcmc()</a></code> now uses it internally, which did not change its results.</li>
 <li>Added tests for the likelihoods, equilibrium, particle filter and complete pMCMC runs.</li>
 <li>Added <code>ode_step_size_min</code> to <code><a href="../reference/run_pmcmc.html">run_pmcmc()</a></code> and <code><a href="../reference/setup_pmcmc.html">setup_pmcmc()</a></code>. Its default, 1e-15, replaces the <code>dust</code> default of 1e-8, which could stop a valid run with “step too small” when a solver step ended just before a scheduled update. Runs that never reached the old limit give the same results; runs that stopped with this error can now continue. The value used is returned in <code>ode_control$step_size_min</code>.</li>
+<li>Added a beta-binomial likelihood to <code><a href="../reference/run_pmcmc.html">run_pmcmc()</a></code> and <code><a href="../reference/setup_pmcmc.html">setup_pmcmc()</a></code>, for data that vary more between months than a binomial allows. Use <code>likelihood = "betabinomial"</code> and set <code>overdispersion</code>, which has no default. The binomial likelihood remains the default and gives the same results.</li>
+<li>Added <code>progress_dir</code> and <code>save_every</code> to <code><a href="../reference/run_pmcmc.html">run_pmcmc()</a></code>. They save progress so that an interrupted run can continue by making the same call again. The result is identical to an uninterrupted run. A finished chain can also be made longer.</li>
+<li>Results from <code><a href="../reference/run_pmcmc.html">run_pmcmc()</a></code> now include <code>chain</code>, the chain each sample came from, and <code>run_info</code>, which records every setting, the seed, starting values, package versions, and checksums of the data and model file.</li>
 </ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.1.0" id="anatembea-110">anatembea 1.1.0<a class="anchor" aria-label="anchor" href="#anatembea-110"></a></h2>
 <ul><li>Added opt-in pMCMC output modes that reduce runtime and memory use when full state trajectories are not required. Existing calls retain the previous full-output behaviour by default; use <code>output_level = "minimal"</code>, <code>save_state = FALSE</code>, and <code>save_trajectories = FALSE</code> for the smallest output.</li>
