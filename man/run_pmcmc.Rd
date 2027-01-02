@@ -35,7 +35,13 @@ run_pmcmc(
   output_level = c("diagnostic", "standard", "minimal"),
   ode_atol = 1e-06,
   ode_rtol = 1e-06,
-  ode_max_steps = 1e+07
+  ode_max_steps = 1e+07,
+  ode_step_size_min = 1e-15,
+  likelihood = c("binomial", "betabinomial"),
+  overdispersion = NULL,
+  mosquito_model = c("corrected", "original"),
+  progress_dir = NULL,
+  save_every = 100
 )
 }
 \arguments{
@@ -61,7 +67,7 @@ converted to prevalence in under 5yos.}
 
 \item{proposal_matrix}{Proposal matrix for MCMC parameters}
 
-\item{max_param}{Ceiling for proposed stochastic parameter (either EIR or betaa) values (default = 1000)}
+\item{max_param}{Ceiling for proposed stochastic parameter (either EIR or betaa) values (default = 125)}
 
 \item{prop_treated}{Proportion of clinical cases that receive effective treatment (default = 40\%)}
 
@@ -69,9 +75,10 @@ converted to prevalence in under 5yos.}
 
 \item{n_threads}{Number of processing threads (default = 4)}
 
-\item{n_chains}{Number of chains (default = 1)}
+\item{n_chains}{Number of chains (default = 1). Each chain starts from its own
+random draw from the priors.}
 
-\item{n_workers}{Number of workers (default = 4)}
+\item{n_workers}{Number of workers (default = 1)}
 
 \item{state_check}{If state_check = TRUE, returns expected deriv values which should equal 0 and sets stochastic model to have EIR constant at init_EIR
 If state_check = TRUE and seasonality_on = 1, then the deterministic seasonal model is still run, but theta2 is forced to 1, forcing a constant seasonality profile
@@ -81,15 +88,17 @@ If state_check = FALSE, no values are printed}
 
 \item{admin_unit}{Name of administrative unit (needed if using seasonality model)}
 
-\item{seasonality_on}{Toggle seasonality model run before observed time period (default = 1)}
+\item{seasonality_on}{Toggle seasonality model run before observed time period (default = TRUE)}
 
-\item{seasonality_check}{Toggle saving values of seasonality equilibrium (default = 1)}
+\item{seasonality_check}{Toggle saving values of seasonality equilibrium (default = FALSE)}
 
 \item{check_flexibility}{Toggle saving values of flexibility period}
 
-\item{seed}{Allows user to specify a seed (default = 1L)}
+\item{seed}{Seed for all random numbers, including the starting parameter
+values (default = 1L). The same seed and settings give the same
+result. Give each separate run of the same data a different seed.}
 
-\item{start_pf_time}{Number of days before first observation that particle filter will start (default = 30)}
+\item{start_pf_time}{Number of days before first observation that particle filter will start (default = 30 * 12)}
 
 \item{particle_tune}{Logical to determine if tuning the number of particles should be performed.}
 
@@ -99,7 +108,7 @@ the model or 'pgmg' which calculates prevalence in primigravid and
 multigravid pregnant women for comparison with observed ANC data. c('u5','pg','sg','mg','pgmg','pgsg','ancall')
 If in a format XtoY, where X and Y are two numbers, will compare to general population between those two ages.}
 
-\item{initial}{Is the initial equilibrium state informed by the user ('user-informed') or by the observed data ('fitted')?}
+\item{initial}{Is the initial equilibrium state informed by the user ('informed', the default) or by the observed data ('fitted')?}
 
 \item{save_state}{Control whether the underlying \code{mcstate} pMCMC run retains
 model state values during execution. The raw \code{mcstate} object is not
@@ -121,6 +130,56 @@ and is the default for backward compatibility.}
 \item{ode_rtol}{Relative tolerance passed to \code{dust::dust_ode_control()}.}
 
 \item{ode_max_steps}{Maximum ODE steps passed to \code{dust::dust_ode_control()}.}
+
+\item{ode_step_size_min}{Smallest step, in days, that the ODE solver may take
+before stopping with "step too small". The default, 1e-15, is lower
+than the \code{dust} default of 1e-8, which can stop a valid run when a
+step ends just before a scheduled update. Use 1e-8 to reproduce how
+version 1.1.0 handled these cases.}
+
+\item{likelihood}{How observed positive tests are compared with the model.
+\code{"binomial"} (the default) assumes independent tests.
+\code{"betabinomial"} allows extra month-to-month variation and needs
+\code{overdispersion}.}
+
+\item{overdispersion}{Correlation between test results in the same month and
+group, between 0 and 1. Required for, and only used with,
+\code{likelihood = "betabinomial"}. It multiplies the binomial variance by
+\code{1 + (tested - 1) * overdispersion}, and is fixed, not estimated.}
+
+\item{mosquito_model}{How mosquitoes die during incubation. \code{"corrected"}, the
+default, lets them die throughout it. \code{"original"} removes a fixed
+proportion at the end, which gives lower survival and can make the
+number of incubating mosquitoes slightly negative if emergence almost
+stops. Use \code{"original"} to reproduce results from version 1.1.0 and
+earlier.}
+
+\item{progress_dir}{Folder in which to save progress, so that an interrupted
+run can continue. The default, \code{NULL}, saves nothing. Use a new folder
+for each run. To continue a run, make the same call again: the result
+is identical to an uninterrupted run. With one chain, a larger
+\code{n_steps} continues a finished run for longer.
+The folder includes a copy of the data.}
+
+\item{save_every}{Number of steps between saves when \code{progress_dir} is set
+(default = 100).}
+}
+\value{
+A list with the samples (\code{pars}, \code{probs} and both together in \code{mcmc}),
+the chain each sample came from (\code{chain}), fitted trajectories (\code{history},
+with dimensions value, sample and time, and \code{times}, in days), the main
+settings, and \code{run_info}, which records how to repeat the run:
+\describe{
+\item{settings}{Every argument except the data, \code{progress_dir} and \code{save_every}.}
+\item{data}{A checksum and totals for each data set, not the data itself.}
+\item{start}{Starting parameter values, with one column per chain.}
+\item{versions, platform, model_md5}{Package versions, the operating system
+and a checksum of the model file.}
+\item{time_origin}{The date of day 0 in \code{times}.}
+\item{months_tested}{Months in which at least one person was tested.}
+\item{started, finished, sessions}{When the run started and finished, and
+how many times it was started or continued.}
+}
 }
 \description{
 This function sets up and runs a particle MCMC that uses Dust, Odin and MCState.

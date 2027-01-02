@@ -1,14 +1,47 @@
 # anatembea (development version)
 
+## Changes that affect results
+
+- `run_pmcmc()` and `setup_pmcmc()` now use a corrected mosquito model by default.
+  Mosquitoes can die throughout incubation, instead of a fixed proportion being
+  removed at the end. With default parameters, survival through incubation rises
+  from 26.7% to 28.9%, and starting mosquito density falls so that the starting
+  EIR is unchanged. This also applies to seasonal starts and to starts with a
+  changing EIR. Use `mosquito_model = "original"` to reproduce earlier results.
+- `seed` now also sets the starting parameter values, so the same seed and
+  settings always give the same result. Before, the starting values depended on
+  R's random numbers when `run_pmcmc()` was called. To reproduce those earlier
+  starts in version 1.1.0, call `set.seed()` with the same seed first.
+- With `n_chains` above 1, each chain now starts from its own random draw.
+  Before, all chains started from the same point, which can hide poor convergence.
+
+## Other changes
+
 - Added `setup_pmcmc()`, which prepares the data, model, particle filter and
-  parameters without running a pMCMC. `run_pmcmc()` now uses it internally; its
-  arguments and results are unchanged.
+  parameters without running a pMCMC. `run_pmcmc()` now uses it internally, which
+  did not change its results.
 - Added tests for the likelihoods, equilibrium, particle filter and complete
   pMCMC runs.
 - Fixed `comparison = "pgmg"` and `"pgsg"`, which failed with "invalid function
   value in 'optimize'" unless `target_prev` was supplied. The starting level now
   comes from first-year prevalence in primigravidae, converted to prevalence in
   children under 5. Other comparisons are unchanged.
+- Added `ode_step_size_min` to `run_pmcmc()` and `setup_pmcmc()`. Its default,
+  1e-15, replaces the `dust` default of 1e-8, which could stop a valid run with
+  "step too small" when a solver step ended just before a scheduled update. Runs
+  that never reached the old limit give the same results; runs that stopped with
+  this error can now continue. The value used is returned in
+  `ode_control$step_size_min`.
+- Added a beta-binomial likelihood to `run_pmcmc()` and `setup_pmcmc()`, for data
+  that vary more between months than a binomial allows. Use
+  `likelihood = "betabinomial"` and set `overdispersion`, which has no default.
+  The binomial likelihood remains the default and gives the same results.
+- Added `progress_dir` and `save_every` to `run_pmcmc()`. They save progress so
+  that an interrupted run can continue by making the same call again. The result
+  is identical to an uninterrupted run. A finished chain can also be made longer.
+- Results from `run_pmcmc()` now include `chain`, the chain each sample came from,
+  and `run_info`, which records every setting, the seed, starting values, package
+  versions, and checksums of the data and model file.
 
 # anatembea 1.1.0
 

@@ -72,6 +72,8 @@ model_param_list_create(
   comparison = NULL,
   avg_prev = 0.5,
   target_prev = NULL,
+  mosquito_model = c("original", "corrected"),
+  lag_rates = 10,
   ...
 )
 }
@@ -209,6 +211,12 @@ model_param_list_create(
 \item{avg_prev}{Average prevalence during first year of data collection}
 
 \item{target_prev}{Prevalence used to estimate initial EIR}
+
+\item{mosquito_model}{\code{"original"} removes a fixed proportion of mosquitoes at
+the end of incubation; \code{"corrected"} lets them die during it. Must match the
+model file being run. Default = \code{"original"}}
+
+\item{lag_rates}{Number of stages used for delays in the stochastic model. Default = 10}
 
 \item{...}{Any other parameters needed for non-standard model. If they share the same name
 as any of the defined parameters \code{model_param_list_create} will stop. You can either write

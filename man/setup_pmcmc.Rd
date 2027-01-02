@@ -29,7 +29,11 @@ setup_pmcmc(
   output_level = c("diagnostic", "standard", "minimal"),
   ode_atol = 1e-06,
   ode_rtol = 1e-06,
-  ode_max_steps = 1e+07
+  ode_max_steps = 1e+07,
+  ode_step_size_min = 1e-15,
+  likelihood = c("binomial", "betabinomial"),
+  overdispersion = NULL,
+  mosquito_model = c("corrected", "original")
 )
 }
 \arguments{
@@ -55,7 +59,7 @@ converted to prevalence in under 5yos.}
 
 \item{proposal_matrix}{Proposal matrix for MCMC parameters}
 
-\item{max_param}{Ceiling for proposed stochastic parameter (either EIR or betaa) values (default = 1000)}
+\item{max_param}{Ceiling for proposed stochastic parameter (either EIR or betaa) values (default = 125)}
 
 \item{prop_treated}{Proportion of clinical cases that receive effective treatment (default = 40\%)}
 
@@ -69,13 +73,15 @@ If state_check = FALSE, no values are printed}
 
 \item{admin_unit}{Name of administrative unit (needed if using seasonality model)}
 
-\item{seasonality_on}{Toggle seasonality model run before observed time period (default = 1)}
+\item{seasonality_on}{Toggle seasonality model run before observed time period (default = TRUE)}
 
 \item{check_flexibility}{Toggle saving values of flexibility period}
 
-\item{seed}{Allows user to specify a seed (default = 1L)}
+\item{seed}{Seed for all random numbers, including the starting parameter
+values (default = 1L). The same seed and settings give the same
+result. Give each separate run of the same data a different seed.}
 
-\item{start_pf_time}{Number of days before first observation that particle filter will start (default = 30)}
+\item{start_pf_time}{Number of days before first observation that particle filter will start (default = 30 * 12)}
 
 \item{particle_tune}{Logical to determine if tuning the number of particles should be performed.}
 
@@ -85,7 +91,7 @@ the model or 'pgmg' which calculates prevalence in primigravid and
 multigravid pregnant women for comparison with observed ANC data. c('u5','pg','sg','mg','pgmg','pgsg','ancall')
 If in a format XtoY, where X and Y are two numbers, will compare to general population between those two ages.}
 
-\item{initial}{Is the initial equilibrium state informed by the user ('user-informed') or by the observed data ('fitted')?}
+\item{initial}{Is the initial equilibrium state informed by the user ('informed', the default) or by the observed data ('fitted')?}
 
 \item{output_level}{Amount of model output to retain in the particle-filter
 state index. \code{"minimal"} keeps only likelihood inputs, \code{"standard"}
@@ -98,6 +104,29 @@ and is the default for backward compatibility.}
 \item{ode_rtol}{Relative tolerance passed to \code{dust::dust_ode_control()}.}
 
 \item{ode_max_steps}{Maximum ODE steps passed to \code{dust::dust_ode_control()}.}
+
+\item{ode_step_size_min}{Smallest step, in days, that the ODE solver may take
+before stopping with "step too small". The default, 1e-15, is lower
+than the \code{dust} default of 1e-8, which can stop a valid run when a
+step ends just before a scheduled update. Use 1e-8 to reproduce how
+version 1.1.0 handled these cases.}
+
+\item{likelihood}{How observed positive tests are compared with the model.
+\code{"binomial"} (the default) assumes independent tests.
+\code{"betabinomial"} allows extra month-to-month variation and needs
+\code{overdispersion}.}
+
+\item{overdispersion}{Correlation between test results in the same month and
+group, between 0 and 1. Required for, and only used with,
+\code{likelihood = "betabinomial"}. It multiplies the binomial variance by
+\code{1 + (tested - 1) * overdispersion}, and is fixed, not estimated.}
+
+\item{mosquito_model}{How mosquitoes die during incubation. \code{"corrected"}, the
+default, lets them die throughout it. \code{"original"} removes a fixed
+proportion at the end, which gives lower survival and can make the
+number of incubating mosquitoes slightly negative if emergence almost
+stops. Use \code{"original"} to reproduce results from version 1.1.0 and
+earlier.}
 }
 \value{
 A list of class \code{anatembea_setup} with elements:
@@ -112,6 +141,8 @@ updated.}
 \item{deterministic_model}{The model run before the observed period, or
 \code{NULL} if none is used.}
 \item{n_threads}{The number of threads available to the filter.}
+\item{time_origin}{The date of day 0 in the model's times.}
+\item{months_tested}{Months in which at least one person was tested.}
 }
 }
 \description{
@@ -121,9 +152,10 @@ configuration, or to evaluate the likelihood at chosen parameter values,
 before committing to a long run.
 }
 \details{
-The filter uses \code{seed} for its own random numbers. \code{mcstate} also uses R's
-random numbers when it resamples particles, so call \code{\link[=set.seed]{set.seed()}} immediately
-before running the filter if you need to repeat a result exactly.
+\code{seed} sets the filter's random numbers and the starting parameter values, and
+leaves R's own random numbers as they were. \code{mcstate} also uses R's random
+numbers when it resamples particles, so call \code{\link[=set.seed]{set.seed()}} immediately before
+running the filter if you need to repeat a result exactly.
 }
 \examples{
 \dontrun{

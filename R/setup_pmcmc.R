@@ -112,8 +112,30 @@ make_pmcmc_index <- function(comparison, output_level) {
   }
 }
 
-pmcmc_compare_function <- function(comparison) {
-  if (comparison == "u5") {
+check_overdispersion <- function(likelihood, overdispersion) {
+  if (likelihood == "binomial") {
+    if (!is.null(overdispersion)) {
+      stop("`overdispersion` is only used with `likelihood = \"betabinomial\"`")
+    }
+    return(invisible(NULL))
+  }
+  if (is.null(overdispersion)) {
+    stop("Set `overdispersion` when using `likelihood = \"betabinomial\"`. ",
+         "There is no default, because a suitable value depends on the data")
+  }
+  check_overdispersion_value(overdispersion)
+}
+
+check_overdispersion_value <- function(overdispersion) {
+  if (!is.numeric(overdispersion) || length(overdispersion) != 1 ||
+      !is.finite(overdispersion) || overdispersion <= 0 || overdispersion >= 1) {
+    stop("`overdispersion` must be a single number between 0 and 1")
+  }
+  invisible(NULL)
+}
+
+pmcmc_compare_function <- function(comparison, overdispersion = NULL) {
+  compare <- if (comparison == "u5") {
     compare_u5
   } else if (comparison == "pg") {
     compare_pg
@@ -127,6 +149,12 @@ pmcmc_compare_function <- function(comparison) {
     compare_flex
   } else {
     stop("Unknown comparison: ", comparison)
+  }
+  if (is.null(overdispersion)) {
+    return(compare)
+  }
+  function(state, observed, pars = NULL) {
+    compare(state, observed, pars, overdispersion = overdispersion)
   }
 }
 
@@ -149,9 +177,10 @@ child_prev_from_pg <- function(prev_pg) {
 #' configuration, or to evaluate the likelihood at chosen parameter values,
 #' before committing to a long run.
 #'
-#' The filter uses `seed` for its own random numbers. `mcstate` also uses R's
-#' random numbers when it resamples particles, so call [set.seed()] immediately
-#' before running the filter if you need to repeat a result exactly.
+#' `seed` sets the filter's random numbers and the starting parameter values, and
+#' leaves R's own random numbers as they were. `mcstate` also uses R's random
+#' numbers when it resamples particles, so call [set.seed()] immediately before
+#' running the filter if you need to repeat a result exactly.
 #'
 #' @inheritParams run_pmcmc
 #'
@@ -167,6 +196,8 @@ child_prev_from_pg <- function(prev_pg) {
 #'   \item{deterministic_model}{The model run before the observed period, or
 #'     `NULL` if none is used.}
 #'   \item{n_threads}{The number of threads available to the filter.}
+#'   \item{time_origin}{The date of day 0 in the model's times.}
+#'   \item{months_tested}{Months in which at least one person was tested.}
 #' }
 #' @seealso [run_pmcmc()]
 #' @examples
@@ -205,8 +236,31 @@ setup_pmcmc <- function(data_raw = NULL,
                         output_level = c("diagnostic", "standard", "minimal"),
                         ode_atol = 1e-6,
                         ode_rtol = 1e-6,
-                        ode_max_steps = 1e7){
+                        ode_max_steps = 1e7,
+                        ode_step_size_min = 1e-15,
+                        likelihood = c("binomial", "betabinomial"),
+                        overdispersion = NULL,
+                        mosquito_model = c("corrected", "original")){
   output_level <- match.arg(output_level)
+  likelihood <- match.arg(likelihood)
+  mosquito_model <- match.arg(mosquito_model)
+  model_suffix <- if (mosquito_model == "corrected") "_corrected.R" else ".R"
+  check_overdispersion(likelihood, overdispersion)
+
+  # Everything random in the setup depends only on `seed`.
+  old_seed <- get0(".Random.seed", envir = globalenv(), inherits = FALSE)
+  on.exit(if (is.null(old_seed)) {
+    rm(".Random.seed", envir = globalenv())
+  } else {
+    assign(".Random.seed", old_seed, envir = globalenv())
+  })
+  set.seed(seed)
+  start <- draw_starting_values(1, initial)
+
+  if (!is.numeric(ode_step_size_min) || length(ode_step_size_min) != 1 ||
+      !is.finite(ode_step_size_min) || ode_step_size_min <= 0) {
+    stop("`ode_step_size_min` must be a single positive number")
+  }
   ##Merge primigrav and multigrav datasets if necessary.
   if(comparison=='pgmg' | comparison=='pgsg'){
     data_raw_pg <- format_na(data_raw_pg)
@@ -253,6 +307,7 @@ setup_pmcmc <- function(data_raw = NULL,
                                     target_prev_group = target_prev_group,
                                     state_check = state_check,
                                     lag_rates = lag_rates,
+                                    mosquito_model = mosquito_model,
                                     country = country,
                                     admin_unit = admin_unit,
                                     start_stoch = data_proc$start_stoch,
@@ -266,27 +321,25 @@ setup_pmcmc <- function(data_raw = NULL,
   ## If a deterministic seasonal model is needed prior to the stochastic model, this loads the deterministic odin model
   det_model <- NULL
   if(seasonality_on & !is.data.frame(init_EIR)){
-    odin_det <- system.file("odin", "odin_model_stripped_seasonal.R", package = "anatembea")
+    odin_det <- system.file("odin", paste0("odin_model_stripped_seasonal", model_suffix), package = "anatembea")
     det_model <- suppressMessages(odin::odin(odin_det))
   } else if(!(seasonality_on) & is.data.frame(init_EIR)){
-    odin_det <- system.file("odin", "odin_model_stripped_matched.R", package = "anatembea")
+    odin_det <- system.file("odin", paste0("odin_model_stripped_matched", model_suffix), package = "anatembea")
     det_model <- suppressMessages(odin::odin(odin_det))
   } else if(seasonality_on & is.data.frame(init_EIR)){
     message('Seasonality not supported with multiple EIR values. Reverting to piece-wise constant EIR.')
-    odin_det <- system.file("odin", "odin_model_stripped_matched.R", package = "anatembea")
+    odin_det <- system.file("odin", paste0("odin_model_stripped_matched", model_suffix), package = "anatembea")
     det_model <- suppressMessages(odin::odin(odin_det))
   }
 
   ## Load stochastic model in odin.dust
-  ##Switch between EIR and mosquito emergence models
-  stoch_file <- 'odinmodelmatchedstoch_mozemerg.R'
-  odin_stoch <- system.file("odin", stoch_file, package = "anatembea")
+  odin_stoch <- stochastic_model_path(mosquito_model)
 
   model <- odin.dust::odin_dust(odin_stoch,verbose = FALSE)
 
   if(!model$public_methods$has_openmp()) warning('openmp must be enabled to run particle filter in parallel')
 
-  volatility <- mcstate::pmcmc_parameter("volatility", rgamma(1,shape = 3.4, rate = 3.1), min = 0,
+  volatility <- mcstate::pmcmc_parameter("volatility", start[["volatility", 1]], min = 0,
                                          prior = function(p) dgamma(p, shape = 3.4, rate = 3.1, log = TRUE))
   if(initial == 'informed'){
     ## Set initial state based on a user-given equilibrium EIR or target prevalence or first year average prevalence
@@ -296,8 +349,8 @@ setup_pmcmc <- function(data_raw = NULL,
                                                proposal_matrix,
                                                transform = user_informed(init_state)) ## Calls transformation function based on pmcmc parameters
    }else if(initial == 'fitted'){
-    log_init_EIR <- mcstate::pmcmc_parameter("log_init_EIR", rnorm(1, mean = log(10), sd = 1),
-                                              min = log(1e-3), max = log(500),
+    log_init_EIR <- mcstate::pmcmc_parameter("log_init_EIR", start[["log_init_EIR", 1]],
+                                              min = log_init_EIR_range[1], max = log_init_EIR_range[2],
                                              prior = function(p) dnorm(p, mean = log(10), sd = 1, log = TRUE)) 
     pars = list(log_init_EIR = log_init_EIR, volatility = volatility) ## Put pmcmc parameters into a list
     mcmc_pars <- mcstate::pmcmc_parameters$new(pars,
@@ -308,13 +361,14 @@ setup_pmcmc <- function(data_raw = NULL,
 
   n_threads <- dust::dust_openmp_threads(n_threads, action = "fix")
   index <- make_pmcmc_index(comparison, output_level)
-  compare_funct <- pmcmc_compare_function(comparison)
+  compare_funct <- pmcmc_compare_function(comparison, overdispersion)
 
   ### Set particle filter
   pf <- mcstate::particle_filter$new(data, model, n_particles, compare_funct,
                                      index = index, seed = seed,
                                      stochastic_schedule = stochastic_schedule,
-                                     ode_control = dust::dust_ode_control(max_steps = ode_max_steps, atol = ode_atol, rtol = ode_rtol,debug_record_step_times=FALSE),
+                                     ode_control = dust::dust_ode_control(max_steps = ode_max_steps, atol = ode_atol, rtol = ode_rtol,
+                                                                          step_size_min = ode_step_size_min, debug_record_step_times=FALSE),
                                      n_threads = n_threads)
 
   structure(list(filter = pf,
@@ -323,6 +377,8 @@ setup_pmcmc <- function(data_raw = NULL,
                  stochastic_schedule = stochastic_schedule,
                  model_parameters = mpl_pf,
                  deterministic_model = det_model,
-                 n_threads = n_threads),
+                 n_threads = n_threads,
+                 time_origin = data_proc$time_origin,
+                 months_tested = months_with_tests(data_raw)),
             class = "anatembea_setup")
 }

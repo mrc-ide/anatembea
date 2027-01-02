@@ -334,6 +334,14 @@ equilibrium_init_create_stripped <- function(age_vector, het_brackets,
 
               )
 
+  ## Incubating mosquitoes in each stage of the corrected model, where each
+  ## mosquito leaves a stage by developing or by dying.
+  if (identical(mpl$mosquito_model, "corrected")) {
+    stage_rate <- mpl$lag_rates/mpl$delayMos
+    res$init_Ev_stages <- FOIv_eq*Sv_eq*mv0/(stage_rate + mpl$mu0) *
+      (stage_rate/(stage_rate + mpl$mu0))^(seq_len(mpl$lag_rates) - 1)
+  }
+
   ##Check that equilibrium solution produces an equilibrium for
   ##the desired model
   if(state_check==1){
@@ -434,7 +442,7 @@ equilibrium_init_create_stripped <- function(age_vector, het_brackets,
       # betaa <- mpl$mu0 * mv0
       deriv_Sv <- -ince - mpl$mu0*Sv_eq*mv0 + betaa
       # deriv(Sv) <- -ince - mu*Sv + betaa
-      surv <- exp(-mpl$mu0*mpl$delayMos)
+      surv <- mpl$Surv0
       incv <- ince * surv
 
       deriv_Ev <- ince - incv - mpl$mu0*Ev_eq*mv0
