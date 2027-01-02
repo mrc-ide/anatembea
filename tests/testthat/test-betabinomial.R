@@ -32,6 +32,29 @@ test_that("a very small overdispersion approaches the binomial", {
                dbinom(300, 1000, c(0.28, 0.35), log = TRUE), tolerance = 1e-4)
 })
 
+test_that("tiny overdispersion stays accurate", {
+  prob <- c(0.02, 0.3, 0.9)
+  for (rho in c(1e-20, 1e-12, 1e-9)) {
+    expect_equal(log_density_positive(12, 50, prob, rho),
+                 dbinom(12, 50, prob, log = TRUE), tolerance = 1e-6)
+  }
+  # The two ways of calculating it agree where one takes over from the other.
+  expect_equal(log_density_positive(300, 3000, prob, 0.999999e-6),
+               log_density_positive(300, 3000, prob, 1e-6), tolerance = 1e-7)
+  expect_equal(log_density_positive(0, 50, c(0, 0.3, 1), 1e-9),
+               dbinom(0, 50, c(0, 0.3, 1), log = TRUE), tolerance = 1e-6)
+})
+
+test_that("comparison functions reject invalid overdispersion", {
+  state <- rbind(prev = 0.3, prev_pg = 0.3, prev_mg = 0.3)
+  one <- list(positive = 12, tested = 50)
+  two <- list(positive.pg = 12, tested.pg = 50, positive.mg = 9, tested.mg = 60)
+  for (bad in list(0, 1, -0.1, NA_real_, c(0.1, 0.2))) {
+    expect_error(compare_u5(state, one, overdispersion = bad), "between 0 and 1")
+    expect_error(compare_pgmg(state, two, overdispersion = bad), "between 0 and 1")
+  }
+})
+
 test_that("extreme prevalences and impossible counts are handled", {
   expect_equal(log_density_positive(0, 50, c(0, 1), 0.01), c(0, -Inf))
   expect_equal(log_density_positive(50, 50, c(0, 1), 0.01), c(-Inf, 0))

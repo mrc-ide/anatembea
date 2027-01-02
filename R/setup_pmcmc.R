@@ -123,6 +123,10 @@ check_overdispersion <- function(likelihood, overdispersion) {
     stop("Set `overdispersion` when using `likelihood = \"betabinomial\"`. ",
          "There is no default, because a suitable value depends on the data")
   }
+  check_overdispersion_value(overdispersion)
+}
+
+check_overdispersion_value <- function(overdispersion) {
   if (!is.numeric(overdispersion) || length(overdispersion) != 1 ||
       !is.finite(overdispersion) || overdispersion <= 0 || overdispersion >= 1) {
     stop("`overdispersion` must be a single number between 0 and 1")

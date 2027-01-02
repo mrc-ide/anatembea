@@ -289,6 +289,9 @@ transform_init <- function(final_state = NULL){
 # with shapes prob * (1 - rho) / rho and (1 - prob) * (1 - rho) / rho. The mean
 # is unchanged and the variance is multiplied by 1 + (tested - 1) * rho.
 log_density_positive <- function(positive, tested, prob, overdispersion = NULL) {
+  if (!is.null(overdispersion)) {
+    check_overdispersion_value(overdispersion)
+  }
   ll <- dbinom(x = positive, size = tested, prob = prob, log = TRUE)
   possible <- isTRUE(positive >= 0 && positive <= tested)
   if (is.null(overdispersion) || !possible) {
@@ -296,6 +299,17 @@ log_density_positive <- function(positive, tested, prob, overdispersion = NULL) 
   }
   # At a prevalence of exactly 0 or 1 the two likelihoods are the same.
   i <- which(prob > 0 & prob < 1 & is.finite(ll))
+  if (overdispersion < 1e-6) {
+    # Here the beta functions below are too large for their difference to be
+    # accurate. This sum is exact, but slow when many people are tested.
+    ratio <- overdispersion / (1 - overdispersion)
+    log_rising <- function(start, n) {
+      vapply(start, function(s) sum(log(s + ratio * (seq_len(n) - 1))), numeric(1))
+    }
+    ll[i] <- lchoose(tested, positive) + log_rising(prob[i], positive) +
+      log_rising(1 - prob[i], tested - positive) - log_rising(1, tested)
+    return(ll)
+  }
   scale <- (1 - overdispersion) / overdispersion
   a <- prob[i] * scale
   b <- (1 - prob[i]) * scale
