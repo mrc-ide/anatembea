@@ -82,7 +82,8 @@ before committing to a long run.</p>
 <span>  output_level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"diagnostic"</span>, <span class="st">"standard"</span>, <span class="st">"minimal"</span><span class="op">)</span>,</span>
 <span>  ode_atol <span class="op">=</span> <span class="fl">1e-06</span>,</span>
 <span>  ode_rtol <span class="op">=</span> <span class="fl">1e-06</span>,</span>
-<span>  ode_max_steps <span class="op">=</span> <span class="fl">1e+07</span></span>
+<span>  ode_max_steps <span class="op">=</span> <span class="fl">1e+07</span>,</span>
+<span>  ode_step_size_min <span class="op">=</span> <span class="fl">1e-15</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -201,6 +202,14 @@ and is the default for backward compatibility.</p></dd>
 
 <dt id="arg-ode-max-steps">ode_max_steps<a class="anchor" aria-label="anchor" href="#arg-ode-max-steps"></a></dt>
 <dd><p>Maximum ODE steps passed to <code><a href="https://rdrr.io/pkg/dust/man/dust_ode_control.html" class="external-link">dust::dust_ode_control()</a></code>.</p></dd>
+
+
+<dt id="arg-ode-step-size-min">ode_step_size_min<a class="anchor" aria-label="anchor" href="#arg-ode-step-size-min"></a></dt>
+<dd><p>Smallest step, in days, that the ODE solver may take
+before stopping with "step too small". The default, 1e-15, is lower
+than the <code>dust</code> default of 1e-8, which can stop a valid run when a
+step ends just before a scheduled update. Use 1e-8 to reproduce how
+version 1.1.0 handled these cases.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -35,7 +35,8 @@ setup_pmcmc(
   output_level = c("diagnostic", "standard", "minimal"),
   ode_atol = 1e-06,
   ode_rtol = 1e-06,
-  ode_max_steps = 1e+07
+  ode_max_steps = 1e+07,
+  ode_step_size_min = 1e-15
 )
 ```
 
@@ -167,6 +168,14 @@ setup_pmcmc(
 
   Maximum ODE steps passed to
   [`dust::dust_ode_control()`](https://rdrr.io/pkg/dust/man/dust_ode_control.html).
+
+- ode_step_size_min:
+
+  Smallest step, in days, that the ODE solver may take before stopping
+  with "step too small". The default, 1e-15, is lower than the `dust`
+  default of 1e-8, which can stop a valid run when a step ends just
+  before a scheduled update. Use 1e-8 to reproduce how version 1.1.0
+  handled these cases.
 
 ## Value
 

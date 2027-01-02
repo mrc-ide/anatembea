@@ -45,6 +45,7 @@
 <h2 class="pkg-version" data-toc-text="development version" id="anatembea-development-version">anatembea (development version)<a class="anchor" aria-label="anchor" href="#anatembea-development-version"></a></h2>
 <ul><li>Added <code><a href="../reference/setup_pmcmc.html">setup_pmcmc()</a></code>, which prepares the data, model, particle filter and parameters without running a pMCMC. <code><a href="../reference/run_pmcmc.html">run_pmcmc()</a></code> now uses it internally; its arguments and results are unchanged.</li>
 <li>Added tests for the likelihoods, equilibrium, particle filter and complete pMCMC runs.</li>
+<li>Added <code>ode_step_size_min</code> to <code><a href="../reference/run_pmcmc.html">run_pmcmc()</a></code> and <code><a href="../reference/setup_pmcmc.html">setup_pmcmc()</a></code>. Its default, 1e-15, replaces the <code>dust</code> default of 1e-8, which could stop a valid run with “step too small” when a solver step ended just before a scheduled update. Runs that never reached the old limit give the same results; runs that stopped with this error can now continue. The value used is returned in <code>ode_control$step_size_min</code>.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.1.0" id="anatembea-110">anatembea 1.1.0<a class="anchor" aria-label="anchor" href="#anatembea-110"></a></h2>

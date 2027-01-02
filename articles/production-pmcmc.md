@@ -217,15 +217,16 @@ allocation.
 |----|----|----|
 | Extreme fitted EIR or ODE stalls | Bounds and rejected proposals | Verify bounded `log_init_EIR`; do not simply raise the ODE step limit |
 | Particle-filter failures | Parameter values, seed, particle count | Distinguish stochastic particle depletion from deterministic model failure |
+| ODE error “step too small” | `ode_control$step_size_min` in the saved result | Use the default `ode_step_size_min` of 1e-15; check affected trajectories before using them |
 | Very low acceptance | Proposal scale and likelihood noise | Reduce scale, improve covariance, or increase particles when justified |
 | Very high acceptance with slow movement | Trace range and ESS/hour | Increase proposal scale |
 | Singular pilot covariance | Number and movement of retained draws | Extend or repair the pilot; regularize only small numerical defects |
 | One unusually slow dataset | Dates, gaps, prevalence, initialization, logs | Diagnose that dataset separately |
 | One failed chain | Its seed, logs, and exit state | Retain the failure record; do not silently replace it |
 
-Changing `ode_max_steps`, `ode_atol`, or `ode_rtol` changes numerical
-behavior. Treat such changes as part of the recorded analysis
-specification and justify them with diagnostics.
+Changing `ode_max_steps`, `ode_atol`, `ode_rtol`, or `ode_step_size_min`
+can change numerical behavior. Treat such changes as part of the
+recorded analysis specification and justify them with diagnostics.
 
 ## 7. Keep a reconstructible run record
 
@@ -252,7 +253,8 @@ production_arguments <- list(
   save_trajectories = TRUE,
   ode_atol = 1e-6,
   ode_rtol = 1e-6,
-  ode_max_steps = 1e7
+  ode_max_steps = 1e7,
+  ode_step_size_min = 1e-15
 )
 
 run_with_record <- function(data, arguments, input_path = NULL) {

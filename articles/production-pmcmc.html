@@ -301,38 +301,45 @@ ODE step limit</td>
 failure</td>
 </tr>
 <tr class="odd">
+<td>ODE error “step too small”</td>
+<td>
+<code>ode_control$step_size_min</code> in the saved result</td>
+<td>Use the default <code>ode_step_size_min</code> of 1e-15; check
+affected trajectories before using them</td>
+</tr>
+<tr class="even">
 <td>Very low acceptance</td>
 <td>Proposal scale and likelihood noise</td>
 <td>Reduce scale, improve covariance, or increase particles when
 justified</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Very high acceptance with slow movement</td>
 <td>Trace range and ESS/hour</td>
 <td>Increase proposal scale</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Singular pilot covariance</td>
 <td>Number and movement of retained draws</td>
 <td>Extend or repair the pilot; regularize only small numerical
 defects</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>One unusually slow dataset</td>
 <td>Dates, gaps, prevalence, initialization, logs</td>
 <td>Diagnose that dataset separately</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>One failed chain</td>
 <td>Its seed, logs, and exit state</td>
 <td>Retain the failure record; do not silently replace it</td>
 </tr>
 </tbody>
 </table>
-<p>Changing <code>ode_max_steps</code>, <code>ode_atol</code>, or
-<code>ode_rtol</code> changes numerical behavior. Treat such changes as
-part of the recorded analysis specification and justify them with
-diagnostics.</p>
+<p>Changing <code>ode_max_steps</code>, <code>ode_atol</code>,
+<code>ode_rtol</code>, or <code>ode_step_size_min</code> can change
+numerical behavior. Treat such changes as part of the recorded analysis
+specification and justify them with diagnostics.</p>
 </div>
 <div class="section level2">
 <h2 id="keep-a-reconstructible-run-record">7. Keep a reconstructible run record<a class="anchor" aria-label="anchor" href="#keep-a-reconstructible-run-record"></a>
@@ -358,7 +365,8 @@ failed runs.</p>
 <span>  save_trajectories <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  ode_atol <span class="op">=</span> <span class="fl">1e-6</span>,</span>
 <span>  ode_rtol <span class="op">=</span> <span class="fl">1e-6</span>,</span>
-<span>  ode_max_steps <span class="op">=</span> <span class="fl">1e7</span></span>
+<span>  ode_max_steps <span class="op">=</span> <span class="fl">1e7</span>,</span>
+<span>  ode_step_size_min <span class="op">=</span> <span class="fl">1e-15</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">run_with_record</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">arguments</span>, <span class="va">input_path</span> <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">{</span></span>
