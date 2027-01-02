@@ -85,6 +85,23 @@ chains <- lapply(confirmation_runs, function(result) {
 chains <- coda::mcmc.list(chains)
 ```
 
+[`check_convergence()`](https://mrc-ide.github.io/anatembea/reference/check_convergence.md)
+removes burn-in from each chain and then checks every parameter, and
+all-age incidence in each complete year:
+
+``` r
+
+convergence <- anatembea::check_convergence(confirmation_runs, burnin = 0.5)
+convergence$passed
+convergence$quantities
+convergence$chains
+```
+
+By default it passes when R-hat is at most 1.01 and the bulk and tail
+effective sample sizes are at least 400. Short confirmation chains may
+not reach 400; use their results to plan how long the production chains
+need to be.
+
 Review each chain before combining summaries:
 
 ``` r
@@ -96,12 +113,10 @@ coda::gelman.plot(chains, autoburnin = FALSE)
 ```
 
 [`coda::gelman.diag()`](https://rdrr.io/pkg/coda/man/gelman.diag.html)
-reports the classical potential scale reduction factor. Where your
-analysis stack supports it, also calculate rank-normalized R-hat and
-bulk and tail ESS; the [posterior
-package](https://mc-stan.org/posterior/) provides these modern
-diagnostics. No single threshold should replace trace inspection and
-fitted trajectory checks.
+reports the classical potential scale reduction factor.
+[`check_convergence()`](https://mrc-ide.github.io/anatembea/reference/check_convergence.md)
+reports the newer rank-normalized R-hat and bulk and tail ESS. No single
+threshold should replace trace inspection and fitted trajectory checks.
 
 Also calculate chain-specific acceptance and ESS so that one weak chain
 is not hidden by a combined summary:
@@ -156,7 +171,7 @@ match the purpose of the run:
 | Need | Suggested settings |
 |----|----|
 | Parameter diagnostics only | `output_level = "minimal"`, no saved trajectories |
-| Key prevalence, EIR, emergence, and under-5 incidence paths | `output_level = "standard"`, save trajectories |
+| Key prevalence, EIR, emergence, and clinical incidence paths | `output_level = "standard"`, save trajectories |
 | Full internal diagnostic state | `output_level = "diagnostic"`, save trajectories |
 
 `save_state` controls whether the underlying pMCMC state values are
@@ -376,6 +391,31 @@ Also retain warnings, errors, raw samples, trajectories, diagnostics,
 reviewer decisions, submission time, and the rule used to advance or
 reject the run. A production result should be reconstructible without an
 interactive session or an unversioned package installation.
+
+## 8. Summarise annual incidence
+
+Once the production chains have converged, estimate clinical incidence
+per 1,000 person-years in each calendar year:
+
+``` r
+
+production_runs <- list(production_run_1, production_run_2,
+                        production_run_3, production_run_4)
+stopifnot(anatembea::check_convergence(production_runs)$passed)
+
+anatembea::annual_incidence(production_runs)
+anatembea::annual_incidence(production_runs, age_group = "under5")
+```
+
+- Use years marked `complete`. Other years cover only some months and
+  aren’t comparable, because malaria is seasonal.
+- `months_tested` shows how many months had any tests. Other months rely
+  on the model alone.
+- Each month’s rate is taken from its middle day, so annual totals are
+  close approximations. In one test of 20 simulated paths the error was
+  at most 1.2%.
+- Episodes include treated and untreated clinical malaria, so they
+  aren’t directly comparable with cases reported by health facilities.
 
 ## Final gate
 

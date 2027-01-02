@@ -267,7 +267,7 @@ provenance <- list(
 
 provenance
 #> $recorded_at
-#> [1] "2027-01-02 12:04:40"
+#> [1] "2027-01-02 12:07:11"
 #> 
 #> $R
 #> [1] "R version 4.6.2 (2026-10-29)"
@@ -277,7 +277,7 @@ provenance
 #> "1.1.0.9000"     "0.9.22"     "0.15.3"     "0.3.13"     "1.5.12" 
 #> 
 #> $git_commit
-#> [1] "75f5cc9349cab5f39c5162ff9cd8ee5d633d8e84"
+#> [1] "088e49c1bedc0cca3e9420fbd8585fe100b68edd"
 #> 
 #> $seeds
 #>   smoke   pilot scale_1 

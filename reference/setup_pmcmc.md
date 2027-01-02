@@ -158,7 +158,7 @@ setup_pmcmc(
 
   Amount of model output to retain in the particle-filter state index.
   `"minimal"` keeps only likelihood inputs, `"standard"` keeps key
-  fitted prevalence, EIR, betaa, and under-5 incidence outputs, and
+  fitted prevalence, EIR, betaa, and clinical incidence outputs, and
   `"diagnostic"` preserves the previous full state index and is the
   default for backward compatibility.
 

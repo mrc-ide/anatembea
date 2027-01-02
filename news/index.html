@@ -60,6 +60,12 @@
 <li>Added a beta-binomial likelihood to <code><a href="../reference/run_pmcmc.html">run_pmcmc()</a></code> and <code><a href="../reference/setup_pmcmc.html">setup_pmcmc()</a></code>, for data that vary more between months than a binomial allows. Use <code>likelihood = "betabinomial"</code> and set <code>overdispersion</code>, which has no default. The binomial likelihood remains the default and gives the same results.</li>
 <li>Added <code>progress_dir</code> and <code>save_every</code> to <code><a href="../reference/run_pmcmc.html">run_pmcmc()</a></code>. They save progress so that an interrupted run can continue by making the same call again. The result is identical to an uninterrupted run. A finished chain can also be made longer.</li>
 <li>Results from <code><a href="../reference/run_pmcmc.html">run_pmcmc()</a></code> now include <code>chain</code>, the chain each sample came from, and <code>run_info</code>, which records every setting, the seed, starting values, package versions, and checksums of the data and model file.</li>
+<li>Added <code><a href="../reference/check_precision.html">check_precision()</a></code>, which measures how much the log likelihood varies between particle filter runs, to help choose the number of particles.</li>
+<li>Added <code><a href="../reference/check_convergence.html">check_convergence()</a></code>, which compares chains using R-hat and effective sample size for every parameter and for annual incidence.</li>
+<li>Added <code><a href="../reference/annual_incidence.html">annual_incidence()</a></code>, which gives clinical incidence per 1,000 person-years in each calendar year, for all ages or children under five.</li>
+<li>
+<code>history</code> now includes all-age incidence (<code>clininc_all</code>) at the <code>"standard"</code> output level, and incidence under 5 years (<code>clininc_under5</code>) at the <code>"standard"</code> and <code>"diagnostic"</code> levels. The existing <code>clininc_05</code> covers under 7.5 years.</li>
+<li>The <code>posterior</code> package is now required.</li>
 </ul></div>
 </div>
     <div class="section level2">

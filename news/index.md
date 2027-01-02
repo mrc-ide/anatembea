@@ -67,6 +67,23 @@
   now include `chain`, the chain each sample came from, and `run_info`,
   which records every setting, the seed, starting values, package
   versions, and checksums of the data and model file.
+- Added
+  [`check_precision()`](https://mrc-ide.github.io/anatembea/reference/check_precision.md),
+  which measures how much the log likelihood varies between particle
+  filter runs, to help choose the number of particles.
+- Added
+  [`check_convergence()`](https://mrc-ide.github.io/anatembea/reference/check_convergence.md),
+  which compares chains using R-hat and effective sample size for every
+  parameter and for annual incidence.
+- Added
+  [`annual_incidence()`](https://mrc-ide.github.io/anatembea/reference/annual_incidence.md),
+  which gives clinical incidence per 1,000 person-years in each calendar
+  year, for all ages or children under five.
+- `history` now includes all-age incidence (`clininc_all`) at the
+  `"standard"` output level, and incidence under 5 years
+  (`clininc_under5`) at the `"standard"` and `"diagnostic"` levels. The
+  existing `clininc_05` covers under 7.5 years.
+- The `posterior` package is now required.
 
 ## anatembea 1.1.0
 

@@ -127,42 +127,41 @@ particles can cause highly variable likelihood estimates, repeated MCMC
 states, or filter failures; too many increase runtime without
 necessarily improving efficiency.
 
-At a representative fixed parameter vector, repeat the particle filter
-with independent seeds at particle counts such as 50, 100, 200, and 400.
-Record:
-
-- the variance or standard deviation of the estimated log likelihood;
-- particle-filter and ODE failures;
-- elapsed time and memory; and
-- the exact parameter vector and seed.
-
-The current high-level
-[`run_pmcmc()`](https://mrc-ide.github.io/anatembea/reference/run_pmcmc.md)
-interface performs a complete pMCMC rather than exposing a standalone
-fixed-parameter likelihood replicate. Consequently, this check requires
-a project-specific particle-filter wrapper built from the same model
-specification. Do not treat changing likelihood values from a single
-short MCMC chain as independent likelihood replicates.
-
-A useful results layout is:
+[`check_precision()`](https://mrc-ide.github.io/anatembea/reference/check_precision.md)
+runs the filter repeatedly at the same parameter values and reports the
+variance of the log likelihood. Precision depends on the parameter
+values, so check low, middle and high values from a short exploratory
+run.
 
 ``` r
 
-particle_check <- data.frame(
-  particles = c(50, 100, 200, 400),
-  likelihood_sd = NA_real_,
-  failures = NA_integer_,
-  elapsed_seconds = NA_real_,
-  memory_mb = NA_real_
-)
+# `exploratory` is a short run_pmcmc() result with the same settings
+values <- as.data.frame(lapply(
+  exploratory$pars[c("log_init_EIR", "volatility")],
+  quantile, probs = c(0.05, 0.5, 0.95)
+))
+
+particle_check <- do.call(rbind, lapply(c(100, 200, 400), function(n) {
+  setup <- anatembea::setup_pmcmc(
+    data_raw = analysis_data,
+    comparison = "u5",
+    initial = "fitted",
+    check_flexibility = TRUE,
+    proposal_matrix = proposal_fitted,
+    n_particles = n,
+    output_level = "minimal"
+  )
+  anatembea::check_precision(setup, values, n_reps = 30)
+}))
 
 particle_check
-#>   particles likelihood_sd failures elapsed_seconds memory_mb
-#> 1        50            NA       NA              NA        NA
-#> 2       100            NA       NA              NA        NA
-#> 3       200            NA       NA              NA        NA
-#> 4       400            NA       NA              NA        NA
 ```
+
+`passed` is `TRUE` when the variance is 2 or less. Look at the interval
+too: with 30 repeats the true variance could be nearly twice the
+estimate. Use the same ODE settings and likelihood as the final run,
+because both affect precision. Don’t treat changing likelihood values
+within one pMCMC chain as repeats.
 
 Select the smallest count that provides a sufficiently stable likelihood
 with no systematic failures. One hundred particles is often a useful

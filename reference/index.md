@@ -4,6 +4,12 @@
 
 - [`admin_match()`](https://mrc-ide.github.io/anatembea/reference/admin_match.md)
   : match admin region
+- [`annual_incidence()`](https://mrc-ide.github.io/anatembea/reference/annual_incidence.md)
+  : Estimate clinical incidence in each year
+- [`check_convergence()`](https://mrc-ide.github.io/anatembea/reference/check_convergence.md)
+  : Check whether pMCMC chains have converged
+- [`check_precision()`](https://mrc-ide.github.io/anatembea/reference/check_precision.md)
+  : Check how precisely the particle filter estimates the log likelihood
 - [`check_seasonality()`](https://mrc-ide.github.io/anatembea/reference/check_seasonality.md)
   : Function that returns values from optional seasonal deterministic
   model

@@ -194,7 +194,7 @@ run_pmcmc(
 
   Amount of model output to retain in the particle-filter state index.
   `"minimal"` keeps only likelihood inputs, `"standard"` keeps key
-  fitted prevalence, EIR, betaa, and under-5 incidence outputs, and
+  fitted prevalence, EIR, betaa, and clinical incidence outputs, and
   `"diagnostic"` preserves the previous full state index and is the
   default for backward compatibility.
 
@@ -293,3 +293,9 @@ the run:
 
   When the run started and finished, and how many times it was started
   or continued.
+
+Clinical incidence in `history` is a daily rate per person:
+`clininc_all` for all ages, `clininc_under5` for under 5 years, and
+`clininc_05`, which despite its name covers under 7.5 years. Use
+[`annual_incidence()`](https://mrc-ide.github.io/anatembea/reference/annual_incidence.md)
+for yearly totals.

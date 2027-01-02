@@ -142,20 +142,31 @@ its own initial transient.</p>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="co"># mcmc.list() accepts a single list whose elements are mcmc objects.</span></span>
 <span><span class="va">chains</span> <span class="op">&lt;-</span> <span class="fu">coda</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/coda/man/mcmc.list.html" class="external-link">mcmc.list</a></span><span class="op">(</span><span class="va">chains</span><span class="op">)</span></span></code></pre></div>
-<p>Review each chain before combining summaries:</p>
+<p><code><a href="../reference/check_convergence.html">check_convergence()</a></code> removes burn-in from each chain and
+then checks every parameter, and all-age incidence in each complete
+year:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">convergence</span> <span class="op">&lt;-</span> <span class="fu">anatembea</span><span class="fu">::</span><span class="fu"><a href="../reference/check_convergence.html">check_convergence</a></span><span class="op">(</span><span class="va">confirmation_runs</span>, burnin <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="va">convergence</span><span class="op">$</span><span class="va">passed</span></span>
+<span><span class="va">convergence</span><span class="op">$</span><span class="va">quantities</span></span>
+<span><span class="va">convergence</span><span class="op">$</span><span class="va">chains</span></span></code></pre></div>
+<p>By default it passes when R-hat is at most 1.01 and the bulk and tail
+effective sample sizes are at least 400. Short confirmation chains may
+not reach 400; use their results to plan how long the production chains
+need to be.</p>
+<p>Review each chain before combining summaries:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">chains</span><span class="op">)</span>                         <span class="co"># traces and marginal densities</span></span>
 <span><span class="fu">coda</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/coda/man/effectiveSize.html" class="external-link">effectiveSize</a></span><span class="op">(</span><span class="va">chains</span><span class="op">)</span>         <span class="co"># combined effective sample size</span></span>
 <span><span class="fu">coda</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/coda/man/gelman.diag.html" class="external-link">gelman.diag</a></span><span class="op">(</span><span class="va">chains</span>, autoburnin <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu">coda</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/coda/man/gelman.plot.html" class="external-link">gelman.plot</a></span><span class="op">(</span><span class="va">chains</span>, autoburnin <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p><code><a href="https://rdrr.io/pkg/coda/man/gelman.diag.html" class="external-link">coda::gelman.diag()</a></code> reports the classical potential
-scale reduction factor. Where your analysis stack supports it, also
-calculate rank-normalized R-hat and bulk and tail ESS; the <a href="https://mc-stan.org/posterior/" class="external-link">posterior package</a> provides
-these modern diagnostics. No single threshold should replace trace
-inspection and fitted trajectory checks.</p>
+scale reduction factor. <code><a href="../reference/check_convergence.html">check_convergence()</a></code> reports the
+newer rank-normalized R-hat and bulk and tail ESS. No single threshold
+should replace trace inspection and fitted trajectory checks.</p>
 <p>Also calculate chain-specific acceptance and ESS so that one weak
 chain is not hidden by a combined summary:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">chain_diagnostics</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">chains</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">acceptance</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu">coda</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/coda/man/rejectionRate.html" class="external-link">rejectionRate</a></span><span class="op">(</span><span class="va">chains</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="va">ess</span> <span class="op">&lt;-</span> <span class="fu">coda</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/coda/man/effectiveSize.html" class="external-link">effectiveSize</a></span><span class="op">(</span><span class="va">chains</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
@@ -184,7 +195,7 @@ determine the actual length.</p>
 <p>Do not adapt the proposal from retained production samples unless the
 adapted run is treated as a new stage and independently confirmed
 again.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">production</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  chain <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5101L</span>, <span class="fl">5102L</span>, <span class="fl">5103L</span>, <span class="fl">5104L</span><span class="op">)</span>,</span>
@@ -213,7 +224,7 @@ match the purpose of the run:</p>
 <code>output_level = "minimal"</code>, no saved trajectories</td>
 </tr>
 <tr class="even">
-<td>Key prevalence, EIR, emergence, and under-5 incidence paths</td>
+<td>Key prevalence, EIR, emergence, and clinical incidence paths</td>
 <td>
 <code>output_level = "standard"</code>, save trajectories</td>
 </tr>
@@ -231,7 +242,7 @@ diagnostic output can be large. Use it because a particular diagnostic
 needs those states, not merely as a default.</p>
 <p>For example, a production chain intended for key fitted-trajectory
 summaries might use:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">production_run_1</span> <span class="op">&lt;-</span> <span class="fu">anatembea</span><span class="fu">::</span><span class="fu"><a href="../reference/run_pmcmc.html">run_pmcmc</a></span><span class="op">(</span></span>
 <span>  data_raw <span class="op">=</span> <span class="va">analysis_data</span>,</span>
 <span>  comparison <span class="op">=</span> <span class="st">"u5"</span>,</span>
@@ -259,7 +270,7 @@ selection rule before inspecting their results.</p>
 <p>Set <code>progress_dir</code> to a new folder for each chain. If the
 job stops, make the same call again and it continues from the last save.
 The samples are identical to those from an uninterrupted run.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">production_run_1</span> <span class="op">&lt;-</span> <span class="fu">anatembea</span><span class="fu">::</span><span class="fu"><a href="../reference/run_pmcmc.html">run_pmcmc</a></span><span class="op">(</span></span>
 <span>  data_raw <span class="op">=</span> <span class="va">analysis_data</span>,</span>
 <span>  comparison <span class="op">=</span> <span class="st">"u5"</span>,</span>
@@ -382,7 +393,7 @@ failed runs.</p>
 <p>Every completed result has a <code>run_info</code> element with its
 settings, seed, starting values, package versions, and checksums of the
 data and model file. The data themselves are not included.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">production_run_1</span><span class="op">$</span><span class="va">run_info</span><span class="op">$</span><span class="va">versions</span></span>
 <span><span class="va">production_run_1</span><span class="op">$</span><span class="va">run_info</span><span class="op">$</span><span class="va">data</span></span>
 <span></span>
@@ -393,7 +404,7 @@ data and model file. The data themselves are not included.</p>
 <span><span class="op">)</span></span></code></pre></div>
 <p>The example below also keeps warnings, failures and scheduler
 details.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">production_arguments</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  comparison <span class="op">=</span> <span class="st">"u5"</span>,</span>
 <span>  initial <span class="op">=</span> <span class="st">"fitted"</span>,</span>
@@ -481,6 +492,32 @@ details.</p>
 reviewer decisions, submission time, and the rule used to advance or
 reject the run. A production result should be reconstructible without an
 interactive session or an unversioned package installation.</p>
+</div>
+<div class="section level2">
+<h2 id="summarise-annual-incidence">8. Summarise annual incidence<a class="anchor" aria-label="anchor" href="#summarise-annual-incidence"></a>
+</h2>
+<p>Once the production chains have converged, estimate clinical
+incidence per 1,000 person-years in each calendar year:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">production_runs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">production_run_1</span>, <span class="va">production_run_2</span>,</span>
+<span>                        <span class="va">production_run_3</span>, <span class="va">production_run_4</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu">anatembea</span><span class="fu">::</span><span class="fu"><a href="../reference/check_convergence.html">check_convergence</a></span><span class="op">(</span><span class="va">production_runs</span><span class="op">)</span><span class="op">$</span><span class="va">passed</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">anatembea</span><span class="fu">::</span><span class="fu"><a href="../reference/annual_incidence.html">annual_incidence</a></span><span class="op">(</span><span class="va">production_runs</span><span class="op">)</span></span>
+<span><span class="fu">anatembea</span><span class="fu">::</span><span class="fu"><a href="../reference/annual_incidence.html">annual_incidence</a></span><span class="op">(</span><span class="va">production_runs</span>, age_group <span class="op">=</span> <span class="st">"under5"</span><span class="op">)</span></span></code></pre></div>
+<ul>
+<li>Use years marked <code>complete</code>. Other years cover only some
+months and aren’t comparable, because malaria is seasonal.</li>
+<li>
+<code>months_tested</code> shows how many months had any tests.
+Other months rely on the model alone.</li>
+<li>Each month’s rate is taken from its middle day, so annual totals are
+close approximations. In one test of 20 simulated paths the error was at
+most 1.2%.</li>
+<li>Episodes include treated and untreated clinical malaria, so they
+aren’t directly comparable with cases reported by health
+facilities.</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="final-gate">Final gate<a class="anchor" aria-label="anchor" href="#final-gate"></a>
